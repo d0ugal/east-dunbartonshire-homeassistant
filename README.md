@@ -32,11 +32,53 @@ Once configured, the integration creates:
 
 - **Calendar** — shows upcoming bin collection events; works with the Home Assistant calendar card
 - **Sensors** — one per bin type (Food caddy, Green bin, Grey bin), showing the date of the next collection with a `days_until` attribute
+- **Bin collection today** — binary sensor that is on all day when a bin is due, with a `bins` attribute listing which ones. It keeps working from the last known dates if the council website is unavailable
 - **Geo location entities** — one per nearby planning application (within your configured search radius), shown as map pins; each entity includes `address`, `description`, `date_modified`, and `url` attributes
 
 ## Example automations
 
-These examples use the `east_dunbartonshire_planning` source to identify planning application geo location entities. Replace `notify.mobile_app_your_phone` with your own notification service.
+### Bin day Live Activity
+
+Shows the bins due today on your phone from 6am to noon. Replace the entity ID and `notify.mobile_app_your_phone` with your own.
+
+```yaml
+automation:
+  - alias: "Bin day"
+    mode: queued
+    trigger:
+      - platform: time
+        at: ["06:00:00", "12:00:00"]
+      - platform: state
+        entity_id: binary_sensor.your_address_bin_collection_today
+      - platform: homeassistant
+        event: start
+    action:
+      - if:
+          - condition: time
+            after: "06:00:00"
+            before: "12:00:00"
+          - condition: state
+            entity_id: binary_sensor.your_address_bin_collection_today
+            state: "on"
+        then:
+          - service: notify.mobile_app_your_phone
+            data:
+              title: "Bin day"
+              message: "{{ state_attr('binary_sensor.your_address_bin_collection_today', 'bins') | join(', ') }}"
+              data:
+                tag: bin_collection
+                live_update: true
+        else:
+          - service: notify.mobile_app_your_phone
+            data:
+              message: clear_notification
+              data:
+                tag: bin_collection
+```
+
+### Planning applications
+
+The remaining examples use the `east_dunbartonshire_planning` source to identify planning application geo location entities. Replace `notify.mobile_app_your_phone` with your own notification service.
 
 ### Alert when a new application appears
 
