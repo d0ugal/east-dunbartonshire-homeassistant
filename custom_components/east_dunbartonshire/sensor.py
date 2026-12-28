@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import BIN_TYPES, DOMAIN
 from .coordinator import EastDunbartonshireCoordinator
@@ -80,7 +81,7 @@ class BinSensor(CoordinatorEntity[EastDunbartonshireCoordinator], SensorEntity):
             return {}
         for collection in self.coordinator.data:
             if collection.bin_class == self._bin_class:
-                days = (collection.next_date - datetime.date.today()).days
+                days = (collection.next_date - dt_util.now().date()).days
                 return {"days_until": days}
         return {}
 

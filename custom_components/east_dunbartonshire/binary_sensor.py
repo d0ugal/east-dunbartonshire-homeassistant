@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-import datetime
-
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .school_holidays import SchoolHolidaysCoordinator
@@ -47,7 +46,7 @@ class SchoolHolidayTodaySensor(CoordinatorEntity[SchoolHolidaysCoordinator], Bin
     def is_on(self) -> bool:
         if not self.coordinator.data:
             return False
-        today = datetime.date.today()
+        today = dt_util.now().date()
         return any(
             e.start <= today < e.end
             for e in self.coordinator.data.events
@@ -65,7 +64,7 @@ class InServiceDayTodaySensor(CoordinatorEntity[SchoolHolidaysCoordinator], Bina
     def is_on(self) -> bool:
         if not self.coordinator.data:
             return False
-        today = datetime.date.today()
+        today = dt_util.now().date()
         return any(
             e.start <= today < e.end for e in self.coordinator.data.events if e.is_in_service_day
         )
