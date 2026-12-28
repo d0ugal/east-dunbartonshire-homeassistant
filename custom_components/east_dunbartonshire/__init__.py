@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.event import async_track_time_change
 
 from .const import DOMAIN
 from .coordinator import EastDunbartonshireCoordinator
@@ -43,6 +46,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     domain_data[f"{entry.entry_id}_planning"] = planning_coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # Several states depend on today's date, but the coordinators only refresh
+    # daily, at whatever time Home Assistant started. Recalculate at local
+    # midnight from the data already held; this does not contact the council.
+    @callback
+    def _date_changed(_now: datetime) -> None:
+        bins_coordinator.async_update_listeners()
+        domain_data["school_holidays"].async_update_listeners()
+
+    entry.async_on_unload(async_track_time_change(hass, _date_changed, hour=0, minute=0, second=0))
     return True
 
 

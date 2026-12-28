@@ -2,7 +2,7 @@
 
 import asyncio
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -15,11 +15,15 @@ class _FakeCoordinator:
     def __init__(self, *args, fail_first_refresh=False, **kwargs):
         self.fail_first_refresh = fail_first_refresh
         self.refreshed = False
+        self.listener_updates = 0
 
     async def async_config_entry_first_refresh(self):
         if self.fail_first_refresh:
             raise RuntimeError("first refresh failed")
         self.refreshed = True
+
+    def async_update_listeners(self):
+        self.listener_updates += 1
 
     async def async_refresh(self):
         # Never raises: a failed update is recorded on the coordinator instead.
@@ -40,7 +44,7 @@ def _hass():
 
 
 def _entry():
-    return SimpleNamespace(entry_id="entry1", title="Home")
+    return SimpleNamespace(entry_id="entry1", title="Home", async_on_unload=Mock())
 
 
 def _setup(hass, *, bins, school, planning):
@@ -77,3 +81,17 @@ def test_setup_still_fails_when_bins_source_fails():
         _setup(hass, bins=_FailingFirstRefresh, school=_FakeCoordinator, planning=_FakeCoordinator)
 
     hass.config_entries.async_forward_entry_setups.assert_not_awaited()
+
+
+def test_date_based_states_are_recalculated_at_midnight():
+    """days_until must not wait for the next council fetch to roll over."""
+    hass = _hass()
+
+    with patch("custom_components.east_dunbartonshire.async_track_time_change") as track:
+        _setup(hass, bins=_FakeCoordinator, school=_FakeCoordinator, planning=_FakeCoordinator)
+
+    assert track.call_args.kwargs == {"hour": 0, "minute": 0, "second": 0}
+    track.call_args.args[1](None)
+
+    assert hass.data[DOMAIN]["entry1"].listener_updates == 1
+    assert hass.data[DOMAIN]["school_holidays"].listener_updates == 1

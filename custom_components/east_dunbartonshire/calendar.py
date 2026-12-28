@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import BinCollection, EastDunbartonshireCoordinator
@@ -52,7 +53,7 @@ class BinCollectionsCalendar(CoordinatorEntity[EastDunbartonshireCoordinator], C
     def event(self) -> CalendarEvent | None:
         if not self.coordinator.data:
             return None
-        today = datetime.date.today()
+        today = dt_util.now().date()
         upcoming = [c for c in self.coordinator.data if c.next_date >= today]
         if not upcoming:
             return None
@@ -99,7 +100,7 @@ class _SchoolCalendarBase(CoordinatorEntity[SchoolHolidaysCoordinator], Calendar
 
     @property
     def event(self) -> CalendarEvent | None:
-        today = datetime.date.today()
+        today = dt_util.now().date()
         for e in self._relevant_events():
             if e.start <= today < e.end:
                 return _make_school_event(e)

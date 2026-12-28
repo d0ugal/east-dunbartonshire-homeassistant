@@ -2,6 +2,7 @@
 
 import sys
 import types
+from datetime import datetime
 
 
 def _add(name: str, **attrs) -> types.ModuleType:
@@ -39,6 +40,14 @@ class _DataUpdateCoordinator(metaclass=_DataUpdateCoordinatorMeta):
         pass
 
 
+class _CoordinatorEntity:
+    def __init__(self, coordinator):
+        self.coordinator = coordinator
+
+    def __class_getitem__(cls, item):
+        return cls
+
+
 class _UpdateFailed(Exception):
     pass
 
@@ -46,21 +55,26 @@ class _UpdateFailed(Exception):
 _add("homeassistant")
 _add("homeassistant.config_entries", ConfigEntry=_ConfigEntry)
 _add("homeassistant.const", Platform=_Platform)
-_add("homeassistant.core", HomeAssistant=_HomeAssistant)
+_add("homeassistant.core", HomeAssistant=_HomeAssistant, callback=lambda func: func)
 _add("homeassistant.helpers")
 _add("homeassistant.helpers.aiohttp_client", async_get_clientsession=lambda *a, **k: None)
 _add(
     "homeassistant.helpers.update_coordinator",
+    CoordinatorEntity=_CoordinatorEntity,
     DataUpdateCoordinator=_DataUpdateCoordinator,
     UpdateFailed=_UpdateFailed,
 )
 _add("homeassistant.helpers.device_registry", DeviceInfo=dict)
-_add("homeassistant.helpers.entity_platform")
+_add("homeassistant.helpers.entity_platform", AddEntitiesCallback=object)
+_add("homeassistant.helpers.event", async_track_time_change=lambda *a, **k: lambda: None)
+_add("homeassistant.util")
+_add("homeassistant.util.dt", now=datetime.now)
+sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
 _add("homeassistant.components")
 _add(
     "homeassistant.components.sensor",
     SensorDeviceClass=types.SimpleNamespace(DATE="date"),
-    SensorEntity=object,
+    SensorEntity=type("SensorEntity", (), {}),
 )
 _add("homeassistant.components.calendar", CalendarEntity=object, CalendarEvent=dict)
 _add("homeassistant.helpers.selector")
