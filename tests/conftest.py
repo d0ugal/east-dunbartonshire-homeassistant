@@ -76,6 +76,10 @@ _add(
     SensorDeviceClass=types.SimpleNamespace(DATE="date"),
     SensorEntity=type("SensorEntity", (), {}),
 )
+_add(
+    "homeassistant.components.binary_sensor",
+    BinarySensorEntity=type("BinarySensorEntity", (), {}),
+)
 _add("homeassistant.components.calendar", CalendarEntity=object, CalendarEvent=dict)
 _add("homeassistant.helpers.selector")
 _add("homeassistant.data_entry_flow")
