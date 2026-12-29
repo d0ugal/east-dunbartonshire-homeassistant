@@ -5,6 +5,7 @@ from __future__ import annotations
 from homeassistant.components.geo_location import GeolocationEvent
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -28,6 +29,10 @@ async def async_setup_entry(
     data[f"{entry.entry_id}_planning_geo"] = manager
     # Trigger initial population if data is already available
     manager.async_handle_update()
+
+
+def _unique_id(entry: ConfigEntry, reference: str) -> str:
+    return f"{entry.entry_id}_geo_{reference}"
 
 
 class _PlanningGeoManager:
@@ -59,10 +64,16 @@ class _PlanningGeoManager:
         }
         current_refs = set(self._entities)
 
-        # Remove applications no longer nearby
+        # Remove applications no longer nearby, including any that went while Home
+        # Assistant was not running. Removing only the entity would leave it behind
+        # as unavailable; removing its registry entry removes both.
+        registry = er.async_get(self._hass)
+        wanted = {_unique_id(self._entry, ref) for ref in new_apps}
+        for item in er.async_entries_for_config_entry(registry, self._entry.entry_id):
+            if item.domain == "geo_location" and item.unique_id not in wanted:
+                registry.async_remove(item.entity_id)
         for ref in current_refs - new_apps.keys():
-            entity = self._entities.pop(ref)
-            self._hass.async_create_task(entity.async_remove())
+            del self._entities[ref]
 
         # Update existing entities
         for ref in current_refs & new_apps.keys():
@@ -89,7 +100,7 @@ class PlanningApplicationGeoLocation(GeolocationEvent):
 
     def __init__(self, app: PlanningApplication, entry: ConfigEntry) -> None:
         self._app = app
-        self._attr_unique_id = f"{entry.entry_id}_geo_{app.reference}"
+        self._attr_unique_id = _unique_id(entry, app.reference)
         self._attr_name = app.reference
         self._attr_latitude = app.latitude
         self._attr_longitude = app.longitude
