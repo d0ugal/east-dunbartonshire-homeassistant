@@ -5,9 +5,9 @@
         "@d0ugal"
     ],
     "config_flow": true,
-    "documentation": "https://github.com/d0ugal/east-dunbartonshire-bins",
+    "documentation": "https://github.com/d0ugal/east-dunbartonshire-homeassistant",
     "iot_class": "cloud_polling",
-    "issue_tracker": "https://github.com/d0ugal/east-dunbartonshire-bins/issues",
+    "issue_tracker": "https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues",
     "requirements": [],
     "version": "0.8.0"
 }
