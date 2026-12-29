@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.11.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.10.0...v0.11.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* The Road closures calendar has been removed. The Scottish Road Works integration (https://github.com/d0ugal/scottish-road-works-homeassistant) covers road works near a postcode, using the national register.
+
+### Features
+
+* remove the road closures calendar ([70b0f48](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/70b0f4869b1e27c493111bfca8888f938754591c))
+
+
+### Reverts
+
+* feat: remind people to buy a garden waste permit ([d74beb8](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/d74beb8dbe2b174e3ef33a4a7616c5ff51fe379e))
+
 ## [0.10.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.9.0...v0.10.0) (2026-12-29)
 
 
