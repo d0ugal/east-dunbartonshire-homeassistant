@@ -14,6 +14,7 @@ from .const import DOMAIN
 from .coordinator import EastDunbartonshireCoordinator
 from .gritting import GrittingCoordinator
 from .planning import PlanningCoordinator
+from .road_closures import RoadClosuresCoordinator
 from .school_holidays import SchoolHolidaysCoordinator
 from .shared import release_shared_entities
 
@@ -25,7 +26,7 @@ PLATFORMS: list[Platform] = [
 ]
 
 # Coordinators for council-wide data, used by every entry.
-_SHARED = {"air_quality", "gritting", "school_holidays"}
+_SHARED = {"air_quality", "gritting", "road_closures", "school_holidays"}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -49,6 +50,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if "gritting" not in domain_data:
         domain_data["gritting"] = GrittingCoordinator(hass)
         domain_data["air_quality"] = AirQualityCoordinator(hass)
+        domain_data["road_closures"] = RoadClosuresCoordinator(hass)
 
     # Planning coordinator — proximity is relative to the HA home location.
     planning_coordinator = PlanningCoordinator(hass, hass.config.latitude, hass.config.longitude)
@@ -62,7 +64,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_create_background_task(
         hass, planning_coordinator.async_refresh(), "east_dunbartonshire planning refresh"
     )
-    for source in ("gritting", "air_quality"):
+    for source in ("gritting", "air_quality", "road_closures"):
         entry.async_create_background_task(
             hass, domain_data[source].async_refresh(), f"east_dunbartonshire {source} refresh"
         )
