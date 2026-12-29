@@ -1,129 +1,141 @@
-"""Stub out homeassistant before any integration module is imported."""
+"""Shared fixtures. The tests run inside a real Home Assistant core."""
 
-import sys
-import types
-from datetime import UTC, datetime
+from __future__ import annotations
 
+import json
+from collections.abc import Awaitable, Callable
+from pathlib import Path
 
-def _add(name: str, **attrs) -> types.ModuleType:
-    mod = sys.modules.get(name) or types.ModuleType(name)
-    for k, v in attrs.items():
-        setattr(mod, k, v)
-    sys.modules[name] = mod
-    return mod
+import pytest
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.syrupy import HomeAssistantSnapshotExtension
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from syrupy.assertion import SnapshotAssertion
 
+from custom_components.east_dunbartonshire.air_quality import AIR_QUALITY_URL
+from custom_components.east_dunbartonshire.const import DOMAIN
+from custom_components.east_dunbartonshire.coordinator import EAST_DUNBARTONSHIRE_URL
+from custom_components.east_dunbartonshire.gritting import GRITTING_URL
+from custom_components.east_dunbartonshire.planning import _ARCGIS_QUERY as PLANNING_URL
+from custom_components.east_dunbartonshire.road_closures import ROAD_CLOSURES_URL
+from custom_components.east_dunbartonshire.school_holidays import SCHOOL_HOLIDAYS_PAGE_URL
 
-class _ConfigEntry:
-    data: dict = {}
-    entry_id: str = ""
-    title: str = ""
+FIXTURES = Path(__file__).parent / "fixtures"
 
+# A Tuesday in the Christmas holidays, when the food caddy is collected.
+NOW = "2026-12-29 11:00:00+00:00"
 
-class _ConfigFlow:
-    def __init_subclass__(cls, **kwargs):
-        pass
+# The Scottish Parliament, not anybody's home.
+LATITUDE, LONGITUDE = 55.952059, -3.174591
 
-
-class _HomeAssistant:
-    pass
-
-
-class _Platform:
-    BINARY_SENSOR = "binary_sensor"
-    CALENDAR = "calendar"
-    GEO_LOCATION = "geo_location"
-    SENSOR = "sensor"
-
-
-class _DataUpdateCoordinatorMeta(type):
-    def __getitem__(cls, item):
-        return cls
-
-
-class _DataUpdateCoordinator(metaclass=_DataUpdateCoordinatorMeta):
-    def __init__(self, *args, **kwargs):
-        self.data = None
-
-
-class _CoordinatorEntity:
-    def __init__(self, coordinator):
-        self.coordinator = coordinator
-
-    @property
-    def available(self):
-        return self.coordinator.last_update_success
-
-    def __class_getitem__(cls, item):
-        return cls
-
-
-class _UpdateFailed(Exception):
-    pass
-
-
-_add("homeassistant")
-_add("homeassistant.config_entries", ConfigEntry=_ConfigEntry, ConfigFlow=_ConfigFlow)
-sys.modules["homeassistant"].config_entries = sys.modules["homeassistant.config_entries"]
-_add("homeassistant.const", CONF_NAME="name", Platform=_Platform)
-_add("homeassistant.core", HomeAssistant=_HomeAssistant, callback=lambda func: func)
-_add("homeassistant.helpers")
-_add("homeassistant.helpers.aiohttp_client", async_get_clientsession=lambda *a, **k: None)
-_add(
-    "homeassistant.helpers.update_coordinator",
-    CoordinatorEntity=_CoordinatorEntity,
-    DataUpdateCoordinator=_DataUpdateCoordinator,
-    UpdateFailed=_UpdateFailed,
-)
-_add("homeassistant.helpers.device_registry", DeviceInfo=dict)
-_add(
-    "homeassistant.helpers.entity_registry",
-    async_get=lambda hass: hass.entity_registry,
-    async_entries_for_config_entry=lambda registry, entry_id: list(registry.entries),
-)
-sys.modules["homeassistant.helpers"].entity_registry = sys.modules[
-    "homeassistant.helpers.entity_registry"
-]
-_add("homeassistant.helpers.entity_platform", AddEntitiesCallback=object)
-_add("homeassistant.helpers.event", async_track_time_change=lambda *a, **k: lambda: None)
-_add("homeassistant.util")
-_add(
-    "homeassistant.util.dt",
-    now=lambda: datetime.now(UTC),
-    get_default_time_zone=lambda: UTC,
-)
-sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
-_add("homeassistant.components")
-_add(
-    "homeassistant.components.sensor",
-    SensorDeviceClass=types.SimpleNamespace(DATE="date"),
-    SensorEntity=type("SensorEntity", (), {}),
-    SensorStateClass=types.SimpleNamespace(MEASUREMENT="measurement"),
-)
-_add(
-    "homeassistant.components.binary_sensor",
-    BinarySensorEntity=type("BinarySensorEntity", (), {}),
-)
-_add(
-    "homeassistant.components.geo_location",
-    GeolocationEvent=type(
-        "GeolocationEvent", (), {"unique_id": property(lambda self: self._attr_unique_id)}
+_MEDIA = "https://www.eastdunbarton.gov.uk/media"
+RESPONSES = {
+    "bins": (EAST_DUNBARTONSHIRE_URL, "bins.html"),
+    "school_holidays": (SCHOOL_HOLIDAYS_PAGE_URL, "school_holidays.html"),
+    "school_holidays_26": (
+        f"{_MEDIA}/abc123/school-holidays-26-27.ics",
+        "school-holidays-26-27.ics",
     ),
-)
-_add("homeassistant.components.calendar", CalendarEntity=object, CalendarEvent=dict)
-_add(
-    "homeassistant.helpers.selector",
-    **dict.fromkeys(
-        (
-            "SelectOptionDict",
-            "SelectSelector",
-            "SelectSelectorConfig",
-            "TextSelector",
-            "TextSelectorConfig",
-        ),
-        lambda *a, **k: None,
+    "school_holidays_27": (
+        f"{_MEDIA}/def456/school-holidays-27-28.ics",
+        "school-holidays-27-28.ics",
     ),
-    SelectSelectorMode=types.SimpleNamespace(LIST="list"),
-    TextSelectorType=types.SimpleNamespace(TEXT="text"),
-)
-_add("homeassistant.data_entry_flow", FlowResult=dict)
-_add("voluptuous", Schema=lambda schema: schema, Required=lambda key, default=None: key)
+    "gritting": (GRITTING_URL, "gritting.html"),
+    "road_closures": (ROAD_CLOSURES_URL, "road_closures.html"),
+    "air_quality": (AIR_QUALITY_URL, "air_quality.html"),
+    "planning": (PLANNING_URL, "planning.json"),
+}
+
+
+def load(name: str) -> str:
+    return (FIXTURES / name).read_text()
+
+
+class Council:
+    """The council's websites. Each source works until told otherwise."""
+
+    def __init__(self, mocker: AiohttpClientMocker) -> None:
+        self._mocker = mocker
+        self._overrides: dict[str, dict] = {}
+        self._register()
+
+    def _register(self) -> None:
+        self._mocker.clear_requests()
+        for source, (url, fixture) in RESPONSES.items():
+            self._mocker.get(url, **self._overrides.get(source, {"text": load(fixture)}))
+
+    def respond(self, source: str, **response) -> None:
+        """Change a response, using the keyword arguments of AiohttpClientMocker."""
+        self._overrides[source] = response
+        self._register()
+
+    def restore(self, source: str) -> None:
+        self._overrides.pop(source, None)
+        self._register()
+
+    def requests(self, source: str) -> list:
+        """The URLs requested from a source since its responses last changed."""
+        url = RESPONSES[source][0]
+        return [call[1] for call in self._mocker.mock_calls if str(call[1]).startswith(url)]
+
+
+@pytest.fixture(autouse=True)
+def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
+    """Let Home Assistant load the integration from this repository."""
+
+
+@pytest.fixture(autouse=True)
+async def home(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    await hass.config.async_update(
+        latitude=LATITUDE, longitude=LONGITUDE, time_zone="Europe/London"
+    )
+    freezer.move_to(NOW)
+
+
+@pytest.fixture
+def snapshot(snapshot: SnapshotAssertion) -> SnapshotAssertion:
+    return snapshot.use_extension(HomeAssistantSnapshotExtension)
+
+
+@pytest.fixture
+def council(aioclient_mock: AiohttpClientMocker) -> Council:
+    return Council(aioclient_mock)
+
+
+@pytest.fixture
+def entry() -> MockConfigEntry:
+    return MockConfigEntry(
+        domain=DOMAIN,
+        entry_id="entry1",
+        unique_id="1000000001",
+        title="Home",
+        data={"uprn": "1000000001", "address": "1 Private Road, Bearsden, G61 1AA"},
+    )
+
+
+@pytest.fixture
+def setup(hass: HomeAssistant, council: Council) -> Callable[[MockConfigEntry], Awaitable[None]]:
+    """Set up an entry, and wait for the sources fetched in the background."""
+
+    async def _setup(entry: MockConfigEntry) -> None:
+        entry.add_to_hass(hass)
+        await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+    return _setup
+
+
+def planning_response(*references: str) -> str:
+    """A planning response with only these applications."""
+    data = json.loads(load("planning.json"))
+    template = data["features"][0]
+    return json.dumps(
+        {
+            "features": [
+                template | {"attributes": template["attributes"] | {"REFVAL": r, "KEYVAL": r}}
+                for r in references
+            ]
+        }
+    )

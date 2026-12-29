@@ -1,68 +1,39 @@
-"""Unit tests for diagnostics, which end up in public bug reports."""
+"""Tests for diagnostics, which end up in public bug reports."""
 
-import asyncio
+from __future__ import annotations
+
 import json
-from datetime import date, timedelta
-from types import SimpleNamespace
 
-from homeassistant.helpers.update_coordinator import UpdateFailed
+import pytest
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.components.diagnostics import (
+    get_diagnostics_for_config_entry,
+)
+from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
+from syrupy.assertion import SnapshotAssertion
 
-from custom_components.east_dunbartonshire.const import DOMAIN
-from custom_components.east_dunbartonshire.coordinator import BinCollection
-from custom_components.east_dunbartonshire.diagnostics import async_get_config_entry_diagnostics
-from custom_components.east_dunbartonshire.planning import PlanningApplication, PlanningData
-from custom_components.east_dunbartonshire.school_holidays import SchoolHolidaysData
-
-
-def _coordinator(data, error=None):
-    return SimpleNamespace(
-        data=data,
-        last_exception=error,
-        last_update_success=error is None,
-        update_interval=timedelta(hours=1),
-    )
+from .conftest import Council
 
 
-def _diagnostics(bins, school, planning):
-    entry = SimpleNamespace(
-        entry_id="entry1",
-        title="1 Private Road",
-        data={"uprn": "PRIVATE-UPRN", "address": "1 Private Road"},
-    )
-    data = {
-        "entry1": bins,
-        "school_holidays": school,
-        "gritting": _coordinator(None),
-        "air_quality": _coordinator(None),
-        "road_closures": _coordinator(None),
-        "entry1_planning": planning,
-    }
-    hass = SimpleNamespace(data={DOMAIN: data})
-    return asyncio.run(async_get_config_entry_diagnostics(hass, entry))
+@pytest.mark.parametrize("working", [True, False])
+async def test_reports_each_source_without_personal_details(
+    hass: HomeAssistant,
+    setup,
+    council: Council,
+    entry: MockConfigEntry,
+    hass_client: ClientSessionGenerator,
+    snapshot: SnapshotAssertion,
+    working: bool,
+) -> None:
+    if not working:
+        for source in ("school_holidays", "gritting", "road_closures", "air_quality", "planning"):
+            council.respond(source, status=500)
+    await setup(entry)
 
+    result = await get_diagnostics_for_config_entry(hass, hass_client, entry)
 
-def test_reports_each_source_without_personal_details():
-    application = PlanningApplication(
-        "PRIVATE-REF", "2 Private Road", "Private", None, "PRIVATE-URL", 10, 55.95, -3.17
-    )
-    result = _diagnostics(
-        _coordinator([BinCollection("food-caddy", "Food caddy", date(2025, 4, 22))]),
-        _coordinator(SchoolHolidaysData([], ["24-25"]), UpdateFailed("HTTP 500")),
-        _coordinator(PlanningData([application]), ValueError("PRIVATE-URL")),
-    )
-
-    assert result["bins"]["types"] == ["food-caddy"]
-    assert result["school_holidays"]["years"] == ["24-25"]
-    assert result["school_holidays"]["last_error"] == "HTTP 500"
-    assert result["planning"]["applications"] == 1
-    assert result["planning"]["last_error"] == "ValueError"
+    assert result == snapshot
     dumped = json.dumps(result).lower()
-    for private in ("private", "55.95", "3.17", "2025-04-22"):
+    for private in ("private", "1000000001", "55.95", "3.17", "2026-12-29", "example street"):
         assert private not in dumped
-
-
-def test_works_before_any_data_arrives():
-    result = _diagnostics(*(_coordinator(None, UpdateFailed("down")) for _ in range(3)))
-
-    assert result["bins"]["types"] == []
-    assert result["planning"]["applications"] == 0

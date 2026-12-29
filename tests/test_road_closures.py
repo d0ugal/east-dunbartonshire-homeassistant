@@ -1,13 +1,9 @@
 """Unit tests for reading road closures from the council's page."""
 
-import asyncio
 from datetime import UTC, date, datetime
-from types import SimpleNamespace
-from unittest.mock import patch
 
 import pytest
 
-from custom_components.east_dunbartonshire.calendar import RoadClosuresCalendar
 from custom_components.east_dunbartonshire.road_closures import (
     RoadClosure,
     RoadClosures,
@@ -100,28 +96,3 @@ def test_other_sections_are_ignored_and_a_different_page_is_an_error():
     with pytest.raises(ValueError):
         parse_closures(_page(_item("A", ""), section="Useful links"), TODAY)
     assert parse_closures(_page(), TODAY) == RoadClosures()
-
-
-def test_calendar_shows_the_current_or_next_closure():
-    def closure(title, start, end):
-        return RoadClosure(
-            title, datetime(2027, 1, start, tzinfo=UTC), datetime(2027, 1, end, tzinfo=UTC), "", ""
-        )
-
-    calendar = RoadClosuresCalendar(
-        SimpleNamespace(data=RoadClosures([closure("A", 1, 3), closure("B", 5, 8)]))
-    )
-
-    with patch("custom_components.east_dunbartonshire.calendar.dt_util.now") as now:
-        for day, title in ((2, "A"), (4, "B"), (6, "B")):
-            now.return_value = datetime(2027, 1, day, tzinfo=UTC)
-            assert calendar.event["summary"] == title
-        now.return_value = datetime(2027, 1, 9, tzinfo=UTC)
-        assert calendar.event is None
-
-    events = asyncio.run(
-        calendar.async_get_events(
-            None, datetime(2027, 1, 2, tzinfo=UTC), datetime(2027, 1, 5, tzinfo=UTC)
-        )
-    )
-    assert [e["summary"] for e in events] == ["A"]

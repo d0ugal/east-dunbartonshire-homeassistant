@@ -19,7 +19,7 @@ jobs:
 
       - name: Run integration tests
         id: tests
-        run: uv run --extra integration pytest tests/integration/ -v
+        run: make test-live
 
       - name: Open issue on failure
         if: failure() && steps.tests.outcome == 'failure' && github.event_name == 'schedule'

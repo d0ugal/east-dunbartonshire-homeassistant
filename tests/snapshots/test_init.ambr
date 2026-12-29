@@ -1,0 +1,1326 @@
+# serializer version: 1
+# name: test_entities[binary_sensor][binary_sensor.east_dunbartonshire_schools_in_service_day_today-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.east_dunbartonshire_schools_in_service_day_today',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'In-service day today',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'In-service day today',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_in_service_day_today',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.east_dunbartonshire_schools_in_service_day_today-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools In-service day today',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.east_dunbartonshire_schools_in_service_day_today',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.east_dunbartonshire_schools_school_day_today-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.east_dunbartonshire_schools_school_day_today',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'School day today',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:school',
+    'original_name': 'School day today',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_school_day_today',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.east_dunbartonshire_schools_school_day_today-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools School day today',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:school',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.east_dunbartonshire_schools_school_day_today',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.east_dunbartonshire_schools_school_day_tomorrow-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.east_dunbartonshire_schools_school_day_tomorrow',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'School day tomorrow',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:school',
+    'original_name': 'School day tomorrow',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_school_day_tomorrow',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.east_dunbartonshire_schools_school_day_tomorrow-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools School day tomorrow',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:school',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.east_dunbartonshire_schools_school_day_tomorrow',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.east_dunbartonshire_schools_school_holiday_today-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.east_dunbartonshire_schools_school_holiday_today',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'School holiday today',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'School holiday today',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_school_holiday_today',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.east_dunbartonshire_schools_school_holiday_today-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools School holiday today',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.east_dunbartonshire_schools_school_holiday_today',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.home_bin_collection_today-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'binary_sensor',
+    'entity_category': None,
+    'entity_id': 'binary_sensor.home_bin_collection_today',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Bin collection today',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:trash-can',
+    'original_name': 'Bin collection today',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_bin_collection_today',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[binary_sensor][binary_sensor.home_bin_collection_today-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'bins': list([
+        'Food caddy',
+      ]),
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Bin collection today',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:trash-can',
+    }),
+    'context': <ANY>,
+    'entity_id': 'binary_sensor.home_bin_collection_today',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_entities[calendar][calendar.east_dunbartonshire_roads_road_closures-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'calendar',
+    'entity_category': None,
+    'entity_id': 'calendar.east_dunbartonshire_roads_road_closures',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Road closures',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Road closures',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_road_closures_calendar',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[calendar][calendar.east_dunbartonshire_roads_road_closures-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
+      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: 'Resurfacing & repairs',
+      <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-12-31 18:00:00',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Roads Road closures',
+      <CalendarEntityStateAttribute.LOCATION: 'location'>: 'High Street at its junction with Low Street',
+      <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Bearsden - High Street',
+      <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-12-28 06:00:00',
+    }),
+    'context': <ANY>,
+    'entity_id': 'calendar.east_dunbartonshire_roads_road_closures',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_entities[calendar][calendar.east_dunbartonshire_schools_in_service_days-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'calendar',
+    'entity_category': None,
+    'entity_id': 'calendar.east_dunbartonshire_schools_in_service_days',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'In-service days',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'In-service days',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_in_service_days_calendar',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[calendar][calendar.east_dunbartonshire_schools_in_service_days-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: True,
+      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
+      <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2027-02-18 00:00:00',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools In-service days',
+      <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
+      <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'In-Service Day',
+      <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2027-02-17 00:00:00',
+    }),
+    'context': <ANY>,
+    'entity_id': 'calendar.east_dunbartonshire_schools_in_service_days',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'off',
+  })
+# ---
+# name: test_entities[calendar][calendar.east_dunbartonshire_schools_school_holidays-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'calendar',
+    'entity_category': None,
+    'entity_id': 'calendar.east_dunbartonshire_schools_school_holidays',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'School holidays',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'School holidays',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_school_holidays_calendar',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[calendar][calendar.east_dunbartonshire_schools_school_holidays-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: True,
+      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
+      <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2027-01-05 00:00:00',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools School holidays',
+      <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
+      <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Christmas and New Year',
+      <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-12-24 00:00:00',
+    }),
+    'context': <ANY>,
+    'entity_id': 'calendar.east_dunbartonshire_schools_school_holidays',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_entities[calendar][calendar.home_bin_collections-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'calendar',
+    'entity_category': None,
+    'entity_id': 'calendar.home_bin_collections',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Bin collections',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Bin collections',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_calendar',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[calendar][calendar.home_bin_collections-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: True,
+      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: '',
+      <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-12-30 00:00:00',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Bin collections',
+      <CalendarEntityStateAttribute.LOCATION: 'location'>: '',
+      <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Food caddy collection',
+      <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-12-29 00:00:00',
+    }),
+    'context': <ANY>,
+    'entity_id': 'calendar.home_bin_collections',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'on',
+  })
+# ---
+# name: test_entities[geo_location][geo_location.tp_ed_26_0001-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'geo_location',
+    'entity_category': None,
+    'entity_id': 'geo_location.tp_ed_26_0001',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'TP/ED/26/0001',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'TP/ED/26/0001',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_geo_TP/ED/26/0001',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[geo_location][geo_location.tp_ed_26_0001-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'address': '1 Example Street, Edinburgh',
+      'date_modified': '2026-12-23',
+      'description': 'Single storey extension',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'TP/ED/26/0001',
+      <EntityStateAttribute.LATITUDE: 'latitude'>: 55.9525,
+      <EntityStateAttribute.LONGITUDE: 'longitude'>: -3.1746,
+      <GeolocationEntityStateAttribute.SOURCE: 'source'>: 'east_dunbartonshire_planning',
+      'url': 'https://planning.eastdunbarton.gov.uk/online-applications/applicationDetails.do?activeTab=summary&keyVal=KEY1',
+    }),
+    'context': <ANY>,
+    'entity_id': 'geo_location.tp_ed_26_0001',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.0',
+  })
+# ---
+# name: test_entities[geo_location][geo_location.tp_ed_26_0002-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'geo_location',
+    'entity_category': None,
+    'entity_id': 'geo_location.tp_ed_26_0002',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'TP/ED/26/0002',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'TP/ED/26/0002',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_geo_TP/ED/26/0002',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[geo_location][geo_location.tp_ed_26_0002-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'address': '2 Example Street',
+      'date_modified': '2026-12-23',
+      'description': 'Single storey extension',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'TP/ED/26/0002',
+      <EntityStateAttribute.LATITUDE: 'latitude'>: 55.9535,
+      <EntityStateAttribute.LONGITUDE: 'longitude'>: -3.1746,
+      <GeolocationEntityStateAttribute.SOURCE: 'source'>: 'east_dunbartonshire_planning',
+      'url': 'https://planning.eastdunbarton.gov.uk/online-applications/applicationDetails.do?activeTab=summary&keyVal=KEY2',
+    }),
+    'context': <ANY>,
+    'entity_id': 'geo_location.tp_ed_26_0002',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0.2',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_air_quality_bearsden-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.east_dunbartonshire_air_quality_bearsden',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Bearsden',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:air-filter',
+    'original_name': 'Bearsden',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_air_quality_edb2',
+    'unit_of_measurement': 'DAQI',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_air_quality_bearsden-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: '© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence',
+      'band': 'Moderate',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Air Quality Bearsden',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:air-filter',
+      'measured': '2026-12-29T10:00:00+00:00',
+      'pollutants': list([
+        'NO2',
+        'PM10',
+        'PM25',
+      ]),
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'DAQI',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.east_dunbartonshire_air_quality_bearsden',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '4',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_air_quality_bishopbriggs-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.east_dunbartonshire_air_quality_bishopbriggs',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Bishopbriggs',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:air-filter',
+    'original_name': 'Bishopbriggs',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_air_quality_edb1',
+    'unit_of_measurement': 'DAQI',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_air_quality_bishopbriggs-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: '© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence',
+      'band': 'Low',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Air Quality Bishopbriggs',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:air-filter',
+      'measured': '2026-12-29T10:00:00+00:00',
+      'pollutants': list([
+        'NO2',
+        'PM10',
+        'PM25',
+      ]),
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'DAQI',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.east_dunbartonshire_air_quality_bishopbriggs',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '1',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_air_quality_kirkintilloch-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.east_dunbartonshire_air_quality_kirkintilloch',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Kirkintilloch',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:air-filter',
+    'original_name': 'Kirkintilloch',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_air_quality_edb3',
+    'unit_of_measurement': 'DAQI',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_air_quality_kirkintilloch-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: '© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Air Quality Kirkintilloch',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:air-filter',
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'DAQI',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.east_dunbartonshire_air_quality_kirkintilloch',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_air_quality_milngavie-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': dict({
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+    }),
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.east_dunbartonshire_air_quality_milngavie',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Milngavie',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:air-filter',
+    'original_name': 'Milngavie',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_air_quality_edb4',
+    'unit_of_measurement': 'DAQI',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_air_quality_milngavie-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.ATTRIBUTION: 'attribution'>: '© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence',
+      'band': 'Very high',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Air Quality Milngavie',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:air-filter',
+      'measured': '2026-12-29T10:00:00+00:00',
+      'pollutants': list([
+        'NO2',
+        'PM10',
+        'PM25',
+      ]),
+      <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'DAQI',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.east_dunbartonshire_air_quality_milngavie',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '10',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_roads_gritting_action-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.east_dunbartonshire_roads_gritting_action',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Gritting action',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': 'mdi:snowflake-alert',
+    'original_name': 'Gritting action',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_gritting_action',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_roads_gritting_action-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'action': 'No Action Required',
+      'forecast': 'Clear spells & showers. Rain tomorrow.',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Roads Gritting action',
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:snowflake-alert',
+      'reported': '2026-12-28T12:00:00+00:00',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.east_dunbartonshire_roads_gritting_action',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'No Action Required',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_schools_next_school_break-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.east_dunbartonshire_schools_next_school_break',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Next school break',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.DATE: 'date'>,
+    'original_icon': None,
+    'original_name': 'Next school break',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_next_school_break',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_schools_next_school_break-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'days_until': 48,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'date',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools Next school break',
+      'name': 'January break',
+      'pupils_return': '2027-02-18',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.east_dunbartonshire_schools_next_school_break',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '2027-02-15',
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_schools_school_holiday_years_available-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.east_dunbartonshire_schools_school_holiday_years_available',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'School holiday years available',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'School holiday years available',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'east_dunbartonshire_school_holiday_years',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.east_dunbartonshire_schools_school_holiday_years_available-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools School holiday years available',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.east_dunbartonshire_schools_school_holiday_years_available',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '26-27, 27-28',
+  })
+# ---
+# name: test_entities[sensor][sensor.home_blue_bin-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.home_blue_bin',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Blue bin',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.DATE: 'date'>,
+    'original_icon': None,
+    'original_name': 'Blue bin',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_recycling-bin',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.home_blue_bin-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'date',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Blue bin',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.home_blue_bin',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_entities[sensor][sensor.home_brown_bin-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.home_brown_bin',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Brown bin',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.DATE: 'date'>,
+    'original_icon': None,
+    'original_name': 'Brown bin',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_plastic-bin',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.home_brown_bin-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'date',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Brown bin',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.home_brown_bin',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_entities[sensor][sensor.home_food_caddy-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.home_food_caddy',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Food caddy',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.DATE: 'date'>,
+    'original_icon': None,
+    'original_name': 'Food caddy',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_food-caddy',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.home_food_caddy-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'days_until': 0,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'date',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Food caddy',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.home_food_caddy',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '2026-12-29',
+  })
+# ---
+# name: test_entities[sensor][sensor.home_green_bin-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.home_green_bin',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Green bin',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.DATE: 'date'>,
+    'original_icon': None,
+    'original_name': 'Green bin',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_garden-bin',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.home_green_bin-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'days_until': 69,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'date',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Green bin',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.home_green_bin',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '2027-03-08',
+  })
+# ---
+# name: test_entities[sensor][sensor.home_grey_bin-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.home_grey_bin',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Grey bin',
+    'options': dict({
+    }),
+    'original_device_class': <SensorDeviceClass.DATE: 'date'>,
+    'original_icon': None,
+    'original_name': 'Grey bin',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_rubbish-bin',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor][sensor.home_grey_bin-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'days_until': 1,
+      <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'date',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Grey bin',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.home_grey_bin',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '2026-12-30',
+  })
+# ---
+# name: test_entities[sensor][sensor.home_nearby_planning_applications-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.home_nearby_planning_applications',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Nearby planning applications',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Nearby planning applications',
+    'platform': 'east_dunbartonshire',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': None,
+    'unique_id': 'entry1_planning_nearby',
+    'unit_of_measurement': 'applications',
+  })
+# ---
+# name: test_entities[sensor][sensor.home_nearby_planning_applications-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'applications': list([
+        dict({
+          'address': '1 Example Street, Edinburgh',
+          'date_modified': '2026-12-23',
+          'description': 'Single storey extension',
+          'distance_m': 49,
+          'reference': 'TP/ED/26/0001',
+          'url': 'https://planning.eastdunbarton.gov.uk/online-applications/applicationDetails.do?activeTab=summary&keyVal=KEY1',
+        }),
+        dict({
+          'address': '2 Example Street',
+          'date_modified': '2026-12-23',
+          'description': 'Single storey extension',
+          'distance_m': 160,
+          'reference': 'TP/ED/26/0002',
+          'url': 'https://planning.eastdunbarton.gov.uk/online-applications/applicationDetails.do?activeTab=summary&keyVal=KEY2',
+        }),
+      ]),
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Nearby planning applications',
+      'search_radius_m': 500,
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'applications',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.home_nearby_planning_applications',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '2',
+  })
+# ---
