@@ -1,6 +1,6 @@
 # East Dunbartonshire
 
-A [Home Assistant](https://www.home-assistant.io/) integration for people who live in East Dunbartonshire. It brings in the council's bin dates, school holidays, gritting reports, road closures and planning applications, and local air quality.
+A [Home Assistant](https://www.home-assistant.io/) integration for people who live in East Dunbartonshire. It brings in the council's bin dates, school holidays, gritting reports and planning applications, and local air quality.
 
 It is not made or endorsed by the council. It reads the council's public website, so it can stop working when the website changes.
 
@@ -8,7 +8,7 @@ It is not made or endorsed by the council. It reads the council's public website
 
 - Get reminded which bin to put out, on the morning of the collection
 - Run a morning routine only on school days
-- Hear about gritting the evening before, and road closures before you set off
+- Hear about gritting the evening before
 - Find out about a planning application near you when it is lodged
 
 [Blueprints](#blueprints) cover most of these without writing any YAML.
@@ -66,7 +66,6 @@ You can add more than one property. The council-wide entities, such as school ho
 | Entity | Type | What it shows |
 | --- | --- | --- |
 | Gritting action | Sensor | The council's plan in its own words, such as "No Action Required", with a `forecast` attribute |
-| Road closures | Calendar | Emergency and scheduled closures, with the stretch affected and the reason |
 
 ### East Dunbartonshire Air Quality
 
@@ -110,7 +109,6 @@ automation:
 | --- | --- |
 | Bins and school holidays | Daily, or hourly after a failure |
 | Planning applications | Every 4 hours |
-| Road closures | Every 3 hours |
 | Gritting and air quality | Hourly |
 
 Anything that depends on the date, such as "today" and `days_until`, changes at midnight without contacting the council.
@@ -122,7 +120,6 @@ If the council's website is down, the bin entities carry on with the dates they 
 - **Bins:** the council only publishes the next date for each bin, so the calendar does not look further ahead.
 - **Schools:** unplanned closures, such as for snow, are not included. Everything reads unknown beyond the dates the council has published.
 - **Gritting:** the council updates its report by 3pm each day from October to April. The sensor reads unknown when there is no current report. Do not rely on it for safety.
-- **Road closures:** the dates are read from sentences on the council's page. Closures without clear dates are left out, and a missing or wrong year is worked out from the weekday. Check the council's page before relying on one.
 - **Planning:** only applications changed in the last 90 days are shown. The council's planning server is often unavailable.
 
 ## Privacy

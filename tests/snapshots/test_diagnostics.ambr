@@ -30,13 +30,6 @@
       'last_update_success': False,
       'update_interval': '4:00:00',
     }),
-    'road_closures': dict({
-      'closures': 0,
-      'last_error': 'Error fetching road closures: ClientResponseError (HTTP 500)',
-      'last_update_success': False,
-      'unreadable': 0,
-      'update_interval': '3:00:00',
-    }),
     'school_holidays': dict({
       'events': 0,
       'last_error': 'Error fetching school holidays: ClientResponseError (HTTP 500)',
@@ -80,13 +73,6 @@
       'last_error': None,
       'last_update_success': True,
       'update_interval': '4:00:00',
-    }),
-    'road_closures': dict({
-      'closures': 2,
-      'last_error': None,
-      'last_update_success': True,
-      'unreadable': 1,
-      'update_interval': '3:00:00',
     }),
     'school_holidays': dict({
       'events': 7,

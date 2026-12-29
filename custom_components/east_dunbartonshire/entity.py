@@ -12,7 +12,7 @@ from .air_quality import AIR_QUALITY_URL
 from .bins import BINS_URL
 from .const import DOMAIN
 from .coordinator import SourceCoordinator
-from .road_closures import ROAD_CLOSURES_URL
+from .gritting import GRITTING_URL
 from .school_holidays import SCHOOL_HOLIDAYS_PAGE_URL
 
 # These identifiers are stored by Home Assistant, so they cannot be tidied up.
@@ -26,7 +26,7 @@ ROADS = DeviceInfo(
     identifiers={(DOMAIN, "east_dunbartonshire_gritting")},
     translation_key="roads",
     entry_type=DeviceEntryType.SERVICE,
-    configuration_url=ROAD_CLOSURES_URL,
+    configuration_url=GRITTING_URL,
 )
 AIR_QUALITY = DeviceInfo(
     identifiers={(DOMAIN, "east_dunbartonshire_air_quality")},

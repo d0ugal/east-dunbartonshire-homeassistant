@@ -19,7 +19,6 @@ from custom_components.east_dunbartonshire.bins import BINS_URL
 from custom_components.east_dunbartonshire.const import DOMAIN
 from custom_components.east_dunbartonshire.gritting import GRITTING_URL
 from custom_components.east_dunbartonshire.planning import _ARCGIS_QUERY as PLANNING_URL
-from custom_components.east_dunbartonshire.road_closures import ROAD_CLOSURES_URL
 from custom_components.east_dunbartonshire.school_holidays import SCHOOL_HOLIDAYS_PAGE_URL
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -43,7 +42,6 @@ RESPONSES = {
         "school-holidays-27-28.ics",
     ),
     "gritting": (GRITTING_URL, "gritting.html"),
-    "road_closures": (ROAD_CLOSURES_URL, "road_closures.html"),
     "air_quality": (AIR_QUALITY_URL, "air_quality.html"),
     "planning": (PLANNING_URL, "planning.json"),
 }

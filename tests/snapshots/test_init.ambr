@@ -252,62 +252,6 @@
     'state': 'on',
   })
 # ---
-# name: test_entities[calendar][calendar.east_dunbartonshire_roads_road_closures-entry]
-  EntityRegistryEntrySnapshot({
-    'aliases': list([
-      None,
-    ]),
-    'area_id': None,
-    'capabilities': None,
-    'config_entry_id': <ANY>,
-    'config_subentry_id': <ANY>,
-    'device_class': None,
-    'device_id': <ANY>,
-    'disabled_by': None,
-    'domain': 'calendar',
-    'entity_category': None,
-    'entity_id': 'calendar.east_dunbartonshire_roads_road_closures',
-    'has_entity_name': True,
-    'hidden_by': None,
-    'icon': None,
-    'id': <ANY>,
-    'labels': set({
-    }),
-    'name': None,
-    'object_id_base': 'Road closures',
-    'options': dict({
-    }),
-    'original_device_class': None,
-    'original_icon': None,
-    'original_name': 'Road closures',
-    'platform': 'east_dunbartonshire',
-    'previous_unique_id': None,
-    'suggested_object_id': None,
-    'supported_features': 0,
-    'translation_key': 'road_closures',
-    'unique_id': 'east_dunbartonshire_road_closures_calendar',
-    'unit_of_measurement': None,
-  })
-# ---
-# name: test_entities[calendar][calendar.east_dunbartonshire_roads_road_closures-state]
-  StateSnapshot({
-    'attributes': ReadOnlyDict({
-      <CalendarEntityStateAttribute.ALL_DAY: 'all_day'>: False,
-      <CalendarEntityStateAttribute.DESCRIPTION: 'description'>: 'Resurfacing & repairs',
-      <CalendarEntityStateAttribute.END_TIME: 'end_time'>: '2026-12-31 18:00:00',
-      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Roads Road closures',
-      <CalendarEntityStateAttribute.LOCATION: 'location'>: 'High Street at its junction with Low Street',
-      <CalendarEntityStateAttribute.MESSAGE: 'message'>: 'Bearsden - High Street',
-      <CalendarEntityStateAttribute.START_TIME: 'start_time'>: '2026-12-28 06:00:00',
-    }),
-    'context': <ANY>,
-    'entity_id': 'calendar.east_dunbartonshire_roads_road_closures',
-    'last_changed': <ANY>,
-    'last_reported': <ANY>,
-    'last_updated': <ANY>,
-    'state': 'on',
-  })
-# ---
 # name: test_entities[calendar][calendar.east_dunbartonshire_schools_in_service_days-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([
