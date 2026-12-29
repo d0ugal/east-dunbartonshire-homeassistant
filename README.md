@@ -49,6 +49,10 @@ Your details stay in Home Assistant, apart from what each council service needs:
 
 Properties added before names were introduced use the full address in their device name and entity IDs. To change this, rename the entry and the device under **Settings > Devices & Services**, and accept the offer to rename its entities. Automations and dashboards that use the old entity IDs need updating.
 
+## Reporting a problem
+
+Open the integration under **Settings > Devices & Services** and choose **Download diagnostics** from its menu. The integration's own section leaves out your address, property reference, location, bin dates and nearby applications. Home Assistant adds general details about your system, so check the file before posting it.
+
 ## Example automations
 
 ### Bin day Live Activity
