@@ -17,6 +17,7 @@ from .coordinator import EastDunbartonshireCoordinator
 from .gritting import GrittingCoordinator
 from .planning import PlanningCoordinator
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
+from .shared import add_shared_entities
 
 _SCHOOL_DEVICE = DeviceInfo(
     identifiers={(DOMAIN, "east_dunbartonshire_school_holidays")},
@@ -34,15 +35,21 @@ async def async_setup_entry(
     entities: list[SensorEntity] = [
         BinSensor(coordinator, entry, bin_class, name) for bin_class, name in BIN_TYPES.items()
     ]
-    if "school_holidays" in data:
-        entities.append(SchoolHolidayYearsSensor(data["school_holidays"]))
-        entities.append(NextSchoolBreakSensor(data["school_holidays"]))
-    if "gritting" in data:
-        entities.append(GrittingSensor(data["gritting"]))
     planning_key = f"{entry.entry_id}_planning"
     if planning_key in data:
         entities.append(PlanningApplicationsSensor(data[planning_key], entry))
     async_add_entities(entities)
+    add_shared_entities(
+        hass,
+        entry,
+        lambda: async_add_entities(
+            [
+                SchoolHolidayYearsSensor(data["school_holidays"]),
+                NextSchoolBreakSensor(data["school_holidays"]),
+                GrittingSensor(data["gritting"]),
+            ]
+        ),
+    )
 
 
 # ---------------------------------------------------------------------------

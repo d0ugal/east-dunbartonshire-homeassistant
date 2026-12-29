@@ -15,6 +15,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .coordinator import BinCollection, EastDunbartonshireCoordinator
 from .school_holidays import SchoolHolidaysCoordinator
+from .shared import add_shared_entities
 
 _SCHOOL_DEVICE = DeviceInfo(
     identifiers={(DOMAIN, "east_dunbartonshire_school_holidays")},
@@ -29,16 +30,18 @@ async def async_setup_entry(
 ) -> None:
     data = hass.data[DOMAIN]
     async_add_entities([BinCollectionTodaySensor(data[entry.entry_id], entry)])
-    if "school_holidays" not in data:
-        return
     sc: SchoolHolidaysCoordinator = data["school_holidays"]
-    async_add_entities(
-        [
-            SchoolHolidayTodaySensor(sc),
-            InServiceDayTodaySensor(sc),
-            SchoolDaySensor(sc, "today", 0),
-            SchoolDaySensor(sc, "tomorrow", 1),
-        ]
+    add_shared_entities(
+        hass,
+        entry,
+        lambda: async_add_entities(
+            [
+                SchoolHolidayTodaySensor(sc),
+                InServiceDayTodaySensor(sc),
+                SchoolDaySensor(sc, "today", 0),
+                SchoolDaySensor(sc, "tomorrow", 1),
+            ]
+        ),
     )
 
 

@@ -15,6 +15,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 from .coordinator import BinCollection, EastDunbartonshireCoordinator
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
+from .shared import add_shared_entities
 
 
 async def async_setup_entry(
@@ -23,13 +24,13 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     data = hass.data[DOMAIN]
-    entities: list[CalendarEntity] = [BinCollectionsCalendar(data[entry.entry_id], entry)]
-    if "school_holidays" in data:
-        entities += [
-            SchoolHolidaysCalendar(data["school_holidays"]),
-            InServiceDaysCalendar(data["school_holidays"]),
-        ]
-    async_add_entities(entities)
+    async_add_entities([BinCollectionsCalendar(data[entry.entry_id], entry)])
+    sc: SchoolHolidaysCoordinator = data["school_holidays"]
+    add_shared_entities(
+        hass,
+        entry,
+        lambda: async_add_entities([SchoolHolidaysCalendar(sc), InServiceDaysCalendar(sc)]),
+    )
 
 
 # ---------------------------------------------------------------------------
