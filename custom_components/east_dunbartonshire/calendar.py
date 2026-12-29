@@ -14,6 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import BinCollection, EastDunbartonshireCoordinator
+from .road_closures import RoadClosure, RoadClosuresCoordinator
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
 from .shared import add_shared_entities
 
@@ -29,7 +30,13 @@ async def async_setup_entry(
     add_shared_entities(
         hass,
         entry,
-        lambda: async_add_entities([SchoolHolidaysCalendar(sc), InServiceDaysCalendar(sc)]),
+        lambda: async_add_entities(
+            [
+                SchoolHolidaysCalendar(sc),
+                InServiceDaysCalendar(sc),
+                RoadClosuresCalendar(data["road_closures"]),
+            ]
+        ),
     )
 
 
@@ -153,4 +160,50 @@ def _make_school_event(event: SchoolHolidayEvent) -> CalendarEvent:
         start=event.start,
         end=event.end,
         summary=event.summary,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Road closures
+# ---------------------------------------------------------------------------
+
+
+class RoadClosuresCalendar(CoordinatorEntity[RoadClosuresCoordinator], CalendarEntity):
+    _attr_has_entity_name = True
+    _attr_name = "Road closures"
+    _attr_unique_id = "east_dunbartonshire_road_closures_calendar"
+    _attr_device_info = DeviceInfo(
+        identifiers={(DOMAIN, "east_dunbartonshire_gritting")},
+        name="East Dunbartonshire Roads",
+    )
+
+    def _closures(self) -> list[RoadClosure]:
+        return self.coordinator.data.closures if self.coordinator.data else []
+
+    @property
+    def event(self) -> CalendarEvent | None:
+        now = dt_util.now()
+        # Sorted by start, so this is one in progress, or else the next.
+        return next((_make_closure_event(c) for c in self._closures() if c.end > now), None)
+
+    async def async_get_events(
+        self,
+        hass: HomeAssistant,
+        start_date: datetime.datetime,
+        end_date: datetime.datetime,
+    ) -> list[CalendarEvent]:
+        return [
+            _make_closure_event(c)
+            for c in self._closures()
+            if c.start < end_date and c.end > start_date
+        ]
+
+
+def _make_closure_event(closure: RoadClosure) -> CalendarEvent:
+    return CalendarEvent(
+        start=closure.start,
+        end=closure.end,
+        summary=closure.title,
+        location=closure.location,
+        description=closure.description,
     )

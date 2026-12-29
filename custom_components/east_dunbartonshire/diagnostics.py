@@ -24,6 +24,7 @@ async def async_get_config_entry_diagnostics(
     bins = data[entry.entry_id]
     school = data["school_holidays"]
     gritting = data["gritting"]
+    roads = data["road_closures"]
     planning = data[f"{entry.entry_id}_planning"]
     return {
         "bins": _status(bins) | {"types": sorted(c.bin_class for c in bins.data or [])},
@@ -35,6 +36,11 @@ async def async_get_config_entry_diagnostics(
         "gritting": _status(gritting) | {"has_report": gritting.data is not None},
         "air_quality": _status(data["air_quality"])
         | {"sites": sorted(data["air_quality"].data or {})},
+        "road_closures": _status(roads)
+        | {
+            "closures": len(roads.data.closures) if roads.data else 0,
+            "unreadable": roads.data.unreadable if roads.data else 0,
+        },
         "planning": _status(planning)
         | {"applications": len(planning.data.applications) if planning.data else 0},
     }
