@@ -11,7 +11,11 @@
             "select_uprn": {
                 "title": "Select your property",
                 "data": {
-                    "uprn": "Property"
+                    "uprn": "Property",
+                    "name": "Name"
+                },
+                "data_description": {
+                    "name": "Used for the device and its entity IDs. Avoid using your address, as these show up in screenshots and shared automations."
                 }
             }
         },

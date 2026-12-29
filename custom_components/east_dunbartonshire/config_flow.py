@@ -7,6 +7,7 @@ from typing import Any
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.const import CONF_NAME
 from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -19,7 +20,7 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
-from .const import CONF_ADDRESS, CONF_UPRN, DOMAIN
+from .const import CONF_ADDRESS, CONF_UPRN, DEFAULT_NAME, DOMAIN
 from .coordinator import fetch_uprns, format_address
 from .errors import describe_error
 
@@ -73,7 +74,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             await self.async_set_unique_id(uprn)
             self._abort_if_unique_id_configured()
             return self.async_create_entry(
-                title=address,
+                title=user_input[CONF_NAME].strip() or DEFAULT_NAME,
                 data={CONF_UPRN: uprn, CONF_ADDRESS: address},
             )
 
@@ -87,7 +88,10 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         options=options,
                         mode=SelectSelectorMode.LIST,
                     )
-                )
+                ),
+                vol.Required(CONF_NAME, default=DEFAULT_NAME): TextSelector(
+                    TextSelectorConfig(type=TextSelectorType.TEXT)
+                ),
             }
         )
         return self.async_show_form(step_id="select_uprn", data_schema=schema)

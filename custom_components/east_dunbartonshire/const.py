@@ -10,6 +10,7 @@ RETRY_INTERVAL = timedelta(hours=1)
 
 CONF_UPRN = "uprn"
 CONF_ADDRESS = "address"
+DEFAULT_NAME = "Home"
 
 BIN_TYPES = {
     "food-caddy": "Food caddy",

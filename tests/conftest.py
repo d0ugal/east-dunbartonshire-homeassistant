@@ -19,6 +19,11 @@ class _ConfigEntry:
     title: str = ""
 
 
+class _ConfigFlow:
+    def __init_subclass__(cls, **kwargs):
+        pass
+
+
 class _HomeAssistant:
     pass
 
@@ -53,8 +58,9 @@ class _UpdateFailed(Exception):
 
 
 _add("homeassistant")
-_add("homeassistant.config_entries", ConfigEntry=_ConfigEntry)
-_add("homeassistant.const", Platform=_Platform)
+_add("homeassistant.config_entries", ConfigEntry=_ConfigEntry, ConfigFlow=_ConfigFlow)
+sys.modules["homeassistant"].config_entries = sys.modules["homeassistant.config_entries"]
+_add("homeassistant.const", CONF_NAME="name", Platform=_Platform)
 _add("homeassistant.core", HomeAssistant=_HomeAssistant, callback=lambda func: func)
 _add("homeassistant.helpers")
 _add("homeassistant.helpers.aiohttp_client", async_get_clientsession=lambda *a, **k: None)
@@ -81,5 +87,20 @@ _add(
     BinarySensorEntity=type("BinarySensorEntity", (), {}),
 )
 _add("homeassistant.components.calendar", CalendarEntity=object, CalendarEvent=dict)
-_add("homeassistant.helpers.selector")
-_add("homeassistant.data_entry_flow")
+_add(
+    "homeassistant.helpers.selector",
+    **dict.fromkeys(
+        (
+            "SelectOptionDict",
+            "SelectSelector",
+            "SelectSelectorConfig",
+            "TextSelector",
+            "TextSelectorConfig",
+        ),
+        lambda *a, **k: None,
+    ),
+    SelectSelectorMode=types.SimpleNamespace(LIST="list"),
+    TextSelectorType=types.SimpleNamespace(TEXT="text"),
+)
+_add("homeassistant.data_entry_flow", FlowResult=dict)
+_add("voluptuous", Schema=lambda schema: schema, Required=lambda key, default=None: key)
