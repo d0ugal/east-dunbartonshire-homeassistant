@@ -31,7 +31,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'in_service_day_today',
     'unique_id': 'east_dunbartonshire_in_service_day_today',
     'unit_of_measurement': None,
   })
@@ -75,13 +75,13 @@
     'options': dict({
     }),
     'original_device_class': None,
-    'original_icon': 'mdi:school',
+    'original_icon': None,
     'original_name': 'School day today',
     'platform': 'east_dunbartonshire',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'school_day_today',
     'unique_id': 'east_dunbartonshire_school_day_today',
     'unit_of_measurement': None,
   })
@@ -90,7 +90,6 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools School day today',
-      <EntityStateAttribute.ICON: 'icon'>: 'mdi:school',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.east_dunbartonshire_schools_school_day_today',
@@ -126,13 +125,13 @@
     'options': dict({
     }),
     'original_device_class': None,
-    'original_icon': 'mdi:school',
+    'original_icon': None,
     'original_name': 'School day tomorrow',
     'platform': 'east_dunbartonshire',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'school_day_tomorrow',
     'unique_id': 'east_dunbartonshire_school_day_tomorrow',
     'unit_of_measurement': None,
   })
@@ -141,7 +140,6 @@
   StateSnapshot({
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Schools School day tomorrow',
-      <EntityStateAttribute.ICON: 'icon'>: 'mdi:school',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.east_dunbartonshire_schools_school_day_tomorrow',
@@ -183,7 +181,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'school_holiday_today',
     'unique_id': 'east_dunbartonshire_school_holiday_today',
     'unit_of_measurement': None,
   })
@@ -227,13 +225,13 @@
     'options': dict({
     }),
     'original_device_class': None,
-    'original_icon': 'mdi:trash-can',
+    'original_icon': None,
     'original_name': 'Bin collection today',
     'platform': 'east_dunbartonshire',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'bin_collection_today',
     'unique_id': 'entry1_bin_collection_today',
     'unit_of_measurement': None,
   })
@@ -245,7 +243,6 @@
         'Food caddy',
       ]),
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Home Bin collection today',
-      <EntityStateAttribute.ICON: 'icon'>: 'mdi:trash-can',
     }),
     'context': <ANY>,
     'entity_id': 'binary_sensor.home_bin_collection_today',
@@ -287,7 +284,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'road_closures',
     'unique_id': 'east_dunbartonshire_road_closures_calendar',
     'unit_of_measurement': None,
   })
@@ -343,7 +340,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'in_service_days',
     'unique_id': 'east_dunbartonshire_in_service_days_calendar',
     'unit_of_measurement': None,
   })
@@ -399,7 +396,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'school_holidays',
     'unique_id': 'east_dunbartonshire_school_holidays_calendar',
     'unit_of_measurement': None,
   })
@@ -455,7 +452,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'bin_collections',
     'unique_id': 'entry1_calendar',
     'unit_of_measurement': None,
   })
@@ -623,13 +620,13 @@
     'options': dict({
     }),
     'original_device_class': None,
-    'original_icon': 'mdi:air-filter',
+    'original_icon': None,
     'original_name': 'Bearsden',
     'platform': 'east_dunbartonshire',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'air_quality',
     'unique_id': 'east_dunbartonshire_air_quality_edb2',
     'unit_of_measurement': 'DAQI',
   })
@@ -640,7 +637,6 @@
       <EntityStateAttribute.ATTRIBUTION: 'attribution'>: '© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence',
       'band': 'Moderate',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Air Quality Bearsden',
-      <EntityStateAttribute.ICON: 'icon'>: 'mdi:air-filter',
       'measured': '2026-12-29T10:00:00+00:00',
       'pollutants': list([
         'NO2',
@@ -686,13 +682,13 @@
     'options': dict({
     }),
     'original_device_class': None,
-    'original_icon': 'mdi:air-filter',
+    'original_icon': None,
     'original_name': 'Bishopbriggs',
     'platform': 'east_dunbartonshire',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'air_quality',
     'unique_id': 'east_dunbartonshire_air_quality_edb1',
     'unit_of_measurement': 'DAQI',
   })
@@ -703,7 +699,6 @@
       <EntityStateAttribute.ATTRIBUTION: 'attribution'>: '© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence',
       'band': 'Low',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Air Quality Bishopbriggs',
-      <EntityStateAttribute.ICON: 'icon'>: 'mdi:air-filter',
       'measured': '2026-12-29T10:00:00+00:00',
       'pollutants': list([
         'NO2',
@@ -749,13 +744,13 @@
     'options': dict({
     }),
     'original_device_class': None,
-    'original_icon': 'mdi:air-filter',
+    'original_icon': None,
     'original_name': 'Kirkintilloch',
     'platform': 'east_dunbartonshire',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'air_quality',
     'unique_id': 'east_dunbartonshire_air_quality_edb3',
     'unit_of_measurement': 'DAQI',
   })
@@ -765,7 +760,6 @@
     'attributes': ReadOnlyDict({
       <EntityStateAttribute.ATTRIBUTION: 'attribution'>: '© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Air Quality Kirkintilloch',
-      <EntityStateAttribute.ICON: 'icon'>: 'mdi:air-filter',
       <SensorEntityCapabilityAttribute.STATE_CLASS: 'state_class'>: <SensorStateClass.MEASUREMENT: 'measurement'>,
       <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: 'DAQI',
     }),
@@ -805,13 +799,13 @@
     'options': dict({
     }),
     'original_device_class': None,
-    'original_icon': 'mdi:air-filter',
+    'original_icon': None,
     'original_name': 'Milngavie',
     'platform': 'east_dunbartonshire',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'air_quality',
     'unique_id': 'east_dunbartonshire_air_quality_edb4',
     'unit_of_measurement': 'DAQI',
   })
@@ -822,7 +816,6 @@
       <EntityStateAttribute.ATTRIBUTION: 'attribution'>: '© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence',
       'band': 'Very high',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Air Quality Milngavie',
-      <EntityStateAttribute.ICON: 'icon'>: 'mdi:air-filter',
       'measured': '2026-12-29T10:00:00+00:00',
       'pollutants': list([
         'NO2',
@@ -866,13 +859,13 @@
     'options': dict({
     }),
     'original_device_class': None,
-    'original_icon': 'mdi:snowflake-alert',
+    'original_icon': None,
     'original_name': 'Gritting action',
     'platform': 'east_dunbartonshire',
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'gritting_action',
     'unique_id': 'east_dunbartonshire_gritting_action',
     'unit_of_measurement': None,
   })
@@ -883,7 +876,6 @@
       'action': 'No Action Required',
       'forecast': 'Clear spells & showers. Rain tomorrow.',
       <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'East Dunbartonshire Roads Gritting action',
-      <EntityStateAttribute.ICON: 'icon'>: 'mdi:snowflake-alert',
       'reported': '2026-12-28T12:00:00+00:00',
     }),
     'context': <ANY>,
@@ -926,7 +918,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'next_school_break',
     'unique_id': 'east_dunbartonshire_next_school_break',
     'unit_of_measurement': None,
   })
@@ -961,7 +953,7 @@
     'device_id': <ANY>,
     'disabled_by': None,
     'domain': 'sensor',
-    'entity_category': None,
+    'entity_category': <EntityCategory.DIAGNOSTIC: 'diagnostic'>,
     'entity_id': 'sensor.east_dunbartonshire_schools_school_holiday_years_available',
     'has_entity_name': True,
     'hidden_by': None,
@@ -980,7 +972,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'school_holiday_years',
     'unique_id': 'east_dunbartonshire_school_holiday_years',
     'unit_of_measurement': None,
   })
@@ -1030,7 +1022,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'blue_bin',
     'unique_id': 'entry1_recycling-bin',
     'unit_of_measurement': None,
   })
@@ -1081,7 +1073,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'brown_bin',
     'unique_id': 'entry1_plastic-bin',
     'unit_of_measurement': None,
   })
@@ -1132,7 +1124,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'food_caddy',
     'unique_id': 'entry1_food-caddy',
     'unit_of_measurement': None,
   })
@@ -1184,7 +1176,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'green_bin',
     'unique_id': 'entry1_garden-bin',
     'unit_of_measurement': None,
   })
@@ -1236,7 +1228,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'grey_bin',
     'unique_id': 'entry1_rubbish-bin',
     'unit_of_measurement': None,
   })
@@ -1288,7 +1280,7 @@
     'previous_unique_id': None,
     'suggested_object_id': None,
     'supported_features': 0,
-    'translation_key': None,
+    'translation_key': 'nearby_planning_applications',
     'unique_id': 'entry1_planning_nearby',
     'unit_of_measurement': 'applications',
   })

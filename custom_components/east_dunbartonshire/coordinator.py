@@ -54,6 +54,10 @@ class SourceCoordinator[DataT](DataUpdateCoordinator[DataT]):
             if self.retry_interval:
                 self.update_interval = self.retry_interval
             # Drop the original error, as its message can contain the request URL.
-            raise UpdateFailed(f"Error fetching {self.source}: {describe_error(err)}") from None
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="update_failed",
+                translation_placeholders={"source": self.source, "error": describe_error(err)},
+            ) from None
         self.update_interval = self.interval
         return data

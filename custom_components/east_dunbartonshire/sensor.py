@@ -6,6 +6,7 @@ from datetime import date
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -18,6 +19,9 @@ from .entity import AIR_QUALITY, ROADS, SCHOOLS, CouncilEntity, PropertyEntity
 from .gritting import GrittingCoordinator
 from .planning import PlanningCoordinator
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
+
+# The coordinators do the fetching.
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
@@ -58,7 +62,7 @@ class BinSensor(PropertyEntity[BinsCoordinator], SensorEntity):
         """Set up the sensor for a type of bin."""
         super().__init__(coordinator, entry, bin_class)
         self._bin_class = bin_class
-        self._attr_name = BIN_TYPES[bin_class]
+        self._attr_translation_key = BIN_TYPES[bin_class]
 
     def _collection(self) -> BinCollection | None:
         collections = self.coordinator.data or []
@@ -88,7 +92,8 @@ class BinSensor(PropertyEntity[BinsCoordinator], SensorEntity):
 class SchoolHolidayYearsSensor(CouncilEntity[SchoolHolidaysCoordinator], SensorEntity):
     """The school years with published dates. It changes when a new one comes out."""
 
-    _attr_name = "School holiday years available"
+    _attr_translation_key = "school_holiday_years"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_device_info = SCHOOLS
 
     @property
@@ -102,7 +107,7 @@ class SchoolHolidayYearsSensor(CouncilEntity[SchoolHolidaysCoordinator], SensorE
 class NextSchoolBreakSensor(CouncilEntity[SchoolHolidaysCoordinator], SensorEntity):
     """First day of the next school break."""
 
-    _attr_name = "Next school break"
+    _attr_translation_key = "next_school_break"
     _attr_device_class = SensorDeviceClass.DATE
     _attr_device_info = SCHOOLS
 
@@ -135,8 +140,7 @@ class NextSchoolBreakSensor(CouncilEntity[SchoolHolidaysCoordinator], SensorEnti
 class PlanningApplicationsSensor(PropertyEntity[PlanningCoordinator], SensorEntity):
     """How many planning applications are nearby."""
 
-    _attr_name = "Nearby planning applications"
-    _attr_native_unit_of_measurement = "applications"
+    _attr_translation_key = "nearby_planning_applications"
 
     @property
     def native_value(self) -> int | None:
@@ -167,8 +171,7 @@ class PlanningApplicationsSensor(PropertyEntity[PlanningCoordinator], SensorEnti
 class GrittingSensor(CouncilEntity[GrittingCoordinator], SensorEntity):
     """The council's gritting action in its own words, unknown without a current report."""
 
-    _attr_name = "Gritting action"
-    _attr_icon = "mdi:snowflake-alert"
+    _attr_translation_key = "gritting_action"
     _attr_device_info = ROADS
 
     @property
@@ -194,7 +197,7 @@ class GrittingSensor(CouncilEntity[GrittingCoordinator], SensorEntity):
 class AirQualitySensor(CouncilEntity[AirQualityCoordinator], SensorEntity):
     """Daily Air Quality Index at one monitoring site, unknown without a current reading."""
 
-    _attr_icon = "mdi:air-filter"
+    _attr_translation_key = "air_quality"
     _attr_state_class = SensorStateClass.MEASUREMENT
     # The index has no physical unit, so this names the scale.
     _attr_native_unit_of_measurement = "DAQI"
@@ -205,7 +208,7 @@ class AirQualitySensor(CouncilEntity[AirQualityCoordinator], SensorEntity):
         """Set up the sensor for a monitoring site."""
         super().__init__(coordinator, f"air_quality_{site.lower()}")
         self._site = site
-        self._attr_name = SITES[site]
+        self._attr_translation_placeholders = {"site": SITES[site]}
 
     def _reading(self) -> AirQualityReading | None:
         reading = (self.coordinator.data or {}).get(self._site)
