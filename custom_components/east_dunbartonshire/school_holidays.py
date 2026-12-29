@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
 from homeassistant.core import HomeAssistant
@@ -21,6 +21,8 @@ SCHOOL_HOLIDAYS_PAGE_URL = (
 )
 
 _IN_SERVICE_KEYWORDS = ("in-service", "teachers return")
+_PUPILS_RETURN = "pupils return"
+_LAST_DAY = "last day"
 
 
 @dataclass
@@ -39,6 +41,10 @@ class SchoolHolidayEvent:
 class SchoolHolidaysData:
     events: list[SchoolHolidayEvent]
     available_years: list[str]  # e.g. ["25-26", "26-27"]
+
+    def covers(self, day: date) -> bool:
+        """Whether the published calendars say anything about this day."""
+        return bool(self.events) and self.events[0].start <= day < max(e.end for e in self.events)
 
 
 class SchoolHolidaysCoordinator(DataUpdateCoordinator[SchoolHolidaysData]):
@@ -74,15 +80,42 @@ async def _fetch_school_holidays(session) -> SchoolHolidaysData:
 
     available_years = [_year_from_url(u) for u in ics_urls]
 
-    events: list[SchoolHolidayEvent] = []
+    entries: list[SchoolHolidayEvent] = []
     for url in ics_urls:
         async with session.get(url) as resp:
             resp.raise_for_status()
             ics_text = await resp.text()
-        events.extend(_parse_ics(ics_text))
+        entries.extend(_parse_ics(ics_text))
 
-    events.sort(key=lambda e: e.start)
-    return SchoolHolidaysData(events=events, available_years=available_years)
+    return SchoolHolidaysData(events=_build_events(entries), available_years=available_years)
+
+
+def _build_events(entries: list[SchoolHolidayEvent]) -> list[SchoolHolidayEvent]:
+    """Turn the council's entries into in-service days and whole breaks.
+
+    The council lists a break as one entry per weekday, the summer as only its
+    first day, and marks school days such as "Pupils return". A break therefore
+    runs from its first entry until pupils return, including weekends. If no
+    return date is published, it ends after its last listed day.
+    """
+    events: list[SchoolHolidayEvent] = []
+    current: SchoolHolidayEvent | None = None
+    for entry in sorted(entries, key=lambda e: e.start):
+        summary = entry.summary.lower()
+        if entry.is_in_service_day:
+            events.append(entry)
+        elif _PUPILS_RETURN in summary:
+            if current:
+                current.end = entry.start
+            current = None
+        elif _LAST_DAY in summary:
+            current = None
+        elif current and current.summary == entry.summary:
+            current.end = max(current.end, entry.end)
+        else:
+            current = replace(entry)
+            events.append(current)
+    return sorted(events, key=lambda e: e.start)
 
 
 def _year_from_url(url: str) -> str:
