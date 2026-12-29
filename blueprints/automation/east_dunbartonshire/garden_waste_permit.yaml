@@ -1,0 +1,75 @@
+blueprint:
+  name: "East Dunbartonshire: garden waste permit"
+  description: >-
+    Reminds you to buy a permit for your green bin when they go on sale, usually
+    in January. Permits last for one season, from March to November, and can
+    take 14 days to arrive.
+  domain: automation
+  source_url: https://github.com/d0ugal/east-dunbartonshire-homeassistant/blob/main/blueprints/automation/east_dunbartonshire/garden_waste_permit.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    permit_sensor:
+      name: Garden waste permits on sale
+      selector:
+        entity:
+          filter:
+            - integration: east_dunbartonshire
+              domain: binary_sensor
+    remind_again:
+      name: Remind me again on 14 February
+      description: >-
+        The last day to order that leaves two weeks before the season starts. It
+        cannot tell whether you already have a permit, but it also covers the
+        council announcing the sale in a way that the sensor does not recognise.
+      default: true
+      selector:
+        boolean:
+    phone:
+      name: Phone
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+mode: queued
+
+triggers:
+  # Only from off, so that restarting Home Assistant does not repeat it.
+  - trigger: state
+    entity_id: !input permit_sensor
+    from: "off"
+    to: "on"
+    id: on_sale
+  - trigger: time
+    at: "10:00:00"
+    id: again
+
+variables:
+  permit_sensor: !input permit_sensor
+  remind_again: !input remind_again
+  link: https://www.eastdunbarton.gov.uk/garden-waste-collection
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.id == 'on_sale'
+         or (remind_again and now().month == 2 and now().day == 14) }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: >-
+      {{ 'Garden waste permits are on sale' if trigger.id == 'on_sale'
+         else 'Got your garden waste permit?' }}
+    message: >-
+      {% if trigger.id == 'on_sale' %}
+      Green bins need a {{ state_attr(permit_sensor, 'season') }} permit from March. It can take 14 days to arrive.
+      {% else %}
+      Green bins are only emptied with this year's permit from March. If you still need one, it can take 14 days to arrive.
+      {% endif %}
+    data:
+      url: "{{ link }}"
+      clickAction: "{{ link }}"
+      tag: east_dunbartonshire_garden_waste

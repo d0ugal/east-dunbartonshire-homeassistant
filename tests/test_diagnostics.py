@@ -27,7 +27,14 @@ async def test_reports_each_source_without_personal_details(
     working: bool,
 ) -> None:
     if not working:
-        for source in ("school_holidays", "gritting", "road_closures", "air_quality", "planning"):
+        for source in (
+            "school_holidays",
+            "gritting",
+            "road_closures",
+            "air_quality",
+            "garden_waste",
+            "planning",
+        ):
             council.respond(source, status=500)
     await setup(entry)
 

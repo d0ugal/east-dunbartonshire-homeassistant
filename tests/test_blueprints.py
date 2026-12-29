@@ -195,3 +195,46 @@ async def test_planning_application(
             "1 Example Street, Edinburgh (49 m): Single storey extension"
         )
         assert notifications[0]["data"]["tag"] == "east_dunbartonshire_B"
+
+
+async def test_garden_waste_permit(
+    hass, setup, council: Council, entry, phone, notifications, automate, advance
+) -> None:
+    await setup(entry)
+    await automate(
+        "garden_waste_permit",
+        permit_sensor="binary_sensor.east_dunbartonshire_garden_waste_permits_on_sale",
+        phone=phone,
+    )
+    await advance("2027-01-21 12:00:00+00:00")
+    assert notifications == []
+
+    council.respond("garden_waste", text=load("bins_and_recycling.html").replace("2026", "2027"))
+    await advance(timedelta(hours=24, minutes=1))
+    assert [n["title"] for n in notifications] == ["Garden waste permits are on sale"]
+    assert "2027" in notifications[0]["message"]
+
+    # Reloading must not announce it again.
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    await advance("2027-02-13 10:00:01+00:00")
+    assert len(notifications) == 1
+
+    await advance("2027-02-14 10:00:01+00:00")
+    assert [n["title"] for n in notifications[1:]] == ["Got your garden waste permit?"]
+
+
+async def test_garden_waste_permit_without_the_second_reminder(
+    hass, setup, entry, phone, notifications, automate, advance
+) -> None:
+    await setup(entry)
+    await automate(
+        "garden_waste_permit",
+        permit_sensor="binary_sensor.east_dunbartonshire_garden_waste_permits_on_sale",
+        phone=phone,
+        remind_again=False,
+    )
+
+    await advance("2027-02-14 10:00:01+00:00")
+
+    assert notifications == []

@@ -17,6 +17,10 @@ from syrupy.assertion import SnapshotAssertion
 from custom_components.east_dunbartonshire.air_quality import AIR_QUALITY_URL
 from custom_components.east_dunbartonshire.bins import BINS_URL
 from custom_components.east_dunbartonshire.const import DOMAIN
+from custom_components.east_dunbartonshire.garden_waste import (
+    BINS_AND_RECYCLING_URL,
+    GARDEN_WASTE_URL,
+)
 from custom_components.east_dunbartonshire.gritting import GRITTING_URL
 from custom_components.east_dunbartonshire.planning import _ARCGIS_QUERY as PLANNING_URL
 from custom_components.east_dunbartonshire.road_closures import ROAD_CLOSURES_URL
@@ -45,6 +49,8 @@ RESPONSES = {
     "gritting": (GRITTING_URL, "gritting.html"),
     "road_closures": (ROAD_CLOSURES_URL, "road_closures.html"),
     "air_quality": (AIR_QUALITY_URL, "air_quality.html"),
+    "garden_waste": (GARDEN_WASTE_URL, "garden_waste.html"),
+    "bins_and_recycling": (BINS_AND_RECYCLING_URL, "bins_and_recycling.html"),
     "planning": (PLANNING_URL, "planning.json"),
 }
 
