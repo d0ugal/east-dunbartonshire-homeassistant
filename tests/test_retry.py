@@ -39,9 +39,11 @@ def test_page_without_dates_keeps_the_known_ones():
     coordinator = EastDunbartonshireCoordinator(None, SimpleNamespace(data={"uprn": "1"}))
     coordinator.data = ["known date"]
 
-    with patch(f"{BASE}.coordinator._fetch_collections", AsyncMock(return_value=[])):
-        with pytest.raises(UpdateFailed):
-            asyncio.run(coordinator._async_update_data())
+    with (
+        patch(f"{BASE}.coordinator._fetch_collections", AsyncMock(return_value=[])),
+        pytest.raises(UpdateFailed),
+    ):
+        asyncio.run(coordinator._async_update_data())
 
     assert coordinator.update_interval == RETRY_INTERVAL
 
