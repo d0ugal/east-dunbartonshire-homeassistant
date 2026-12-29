@@ -75,6 +75,14 @@ _add(
     UpdateFailed=_UpdateFailed,
 )
 _add("homeassistant.helpers.device_registry", DeviceInfo=dict)
+_add(
+    "homeassistant.helpers.entity_registry",
+    async_get=lambda hass: hass.entity_registry,
+    async_entries_for_config_entry=lambda registry, entry_id: list(registry.entries),
+)
+sys.modules["homeassistant.helpers"].entity_registry = sys.modules[
+    "homeassistant.helpers.entity_registry"
+]
 _add("homeassistant.helpers.entity_platform", AddEntitiesCallback=object)
 _add("homeassistant.helpers.event", async_track_time_change=lambda *a, **k: lambda: None)
 _add("homeassistant.util")
