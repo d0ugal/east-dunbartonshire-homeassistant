@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.6.0...v0.7.0) (2026-12-29)
+
+
+### Features
+
+* add a calendar of road closures ([43398a8](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/43398a8ab4a60479b90076feb0ba1a98c58a3729)), refs [#122](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/122)
+* add air quality sensors for the council's monitoring sites ([a5a01f9](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/a5a01f90923ccd63d55ae47b8cf6227d913b2d62)), refs [#125](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/125)
+* add blueprints for bin days, school days and gritting ([930b93c](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/930b93c6fc9fc194e3cf16dfa1c853ee1e2aff0b)), refs [#135](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/135)
+
 ## [0.6.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.5.0...v0.6.0) (2026-12-29)
 
 
