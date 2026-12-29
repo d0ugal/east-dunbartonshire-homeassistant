@@ -25,7 +25,7 @@ Copy `custom_components/east_dunbartonshire` into your Home Assistant `custom_co
 1. Go to **Settings > Devices & Services > Add Integration**
 2. Search for "East Dunbartonshire"
 3. Search for your address by street, house name or postcode
-4. Select your property from the results
+4. Select your property from the results and give it a name. The name is used in entity IDs, so avoid using your address
 
 ## Entities
 
@@ -46,6 +46,8 @@ Your details stay in Home Assistant, apart from what each council service needs:
 - **Bin collections** — the council website receives your address search during setup, then your property's reference number (UPRN) with each daily fetch
 - **Planning applications** — the council's planning server receives the 1 km grid squares around your home, not its exact location. Distances are worked out in Home Assistant
 - **School holidays** — nothing about you is sent
+
+Properties added before names were introduced use the full address in their device name and entity IDs. To change this, rename the entry and the device under **Settings > Devices & Services**, and accept the offer to rename its entities. Automations and dashboards that use the old entity IDs need updating.
 
 ## Example automations
 
