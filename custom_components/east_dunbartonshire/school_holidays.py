@@ -31,6 +31,7 @@ class SchoolHolidayEvent:
     start: date
     end: date  # exclusive end per iCal convention
     is_in_service_day: bool
+    pupils_return: date | None = None
 
     @property
     def inclusive_end(self) -> date:
@@ -45,6 +46,16 @@ class SchoolHolidaysData:
     def covers(self, day: date) -> bool:
         """Whether the published calendars say anything about this day."""
         return bool(self.events) and self.events[0].start <= day < max(e.end for e in self.events)
+
+    def is_school_day(self, day: date) -> bool | None:
+        """Whether pupils are in school, or None if the calendar is not published."""
+        if not self.covers(day):
+            return None
+        return day.weekday() < 5 and not any(e.start <= day < e.end for e in self.events)
+
+    def next_break(self, day: date) -> SchoolHolidayEvent | None:
+        """The first break starting after this day."""
+        return next((e for e in self.events if not e.is_in_service_day and e.start > day), None)
 
 
 class SchoolHolidaysCoordinator(DataUpdateCoordinator[SchoolHolidaysData]):
@@ -106,7 +117,7 @@ def _build_events(entries: list[SchoolHolidayEvent]) -> list[SchoolHolidayEvent]
             events.append(entry)
         elif _PUPILS_RETURN in summary:
             if current:
-                current.end = entry.start
+                current.end = current.pupils_return = entry.start
             current = None
         elif _LAST_DAY in summary:
             current = None

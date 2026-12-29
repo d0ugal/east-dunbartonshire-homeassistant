@@ -6,12 +6,16 @@ from unittest.mock import patch
 
 import pytest
 
-from custom_components.east_dunbartonshire.binary_sensor import SchoolHolidayTodaySensor
+from custom_components.east_dunbartonshire.binary_sensor import (
+    SchoolDaySensor,
+    SchoolHolidayTodaySensor,
+)
 from custom_components.east_dunbartonshire.school_holidays import (
     SchoolHolidaysData,
     _build_events,
     _parse_ics,
 )
+from custom_components.east_dunbartonshire.sensor import NextSchoolBreakSensor
 
 
 def _ics(*entries):
@@ -84,3 +88,40 @@ def test_school_holiday_today(day, holiday):
     with patch("custom_components.east_dunbartonshire.binary_sensor.dt_util.now") as now:
         now.return_value = day
         assert sensor.is_on is holiday
+
+
+@pytest.mark.parametrize(
+    ("day", "today", "tomorrow"),
+    [
+        (datetime(2027, 1, 4), False, True),  # pupils return tomorrow
+        (datetime(2027, 1, 8), True, False),  # Friday
+        (datetime(2027, 1, 10), False, True),  # Sunday
+        (datetime(2027, 2, 17), False, True),  # in-service day
+        (datetime(2027, 6, 30), True, False),  # last day of school
+        (datetime(2028, 6, 29), False, None),  # tomorrow is not published yet
+    ],
+)
+def test_school_day(day, today, tomorrow):
+    coordinator = SimpleNamespace(data=SchoolHolidaysData(events=EVENTS, available_years=[]))
+    with patch("custom_components.east_dunbartonshire.binary_sensor.dt_util.now") as now:
+        now.return_value = day
+        assert SchoolDaySensor(coordinator, "today", 0).is_on is today
+        assert SchoolDaySensor(coordinator, "tomorrow", 1).is_on is tomorrow
+
+
+def test_next_school_break():
+    sensor = NextSchoolBreakSensor(
+        SimpleNamespace(data=SchoolHolidaysData(events=EVENTS, available_years=[]))
+    )
+    with patch("custom_components.east_dunbartonshire.sensor.dt_util.now") as now:
+        now.return_value = datetime(2027, 2, 5)
+        assert sensor.native_value == date(2027, 2, 15)
+        assert sensor.extra_state_attributes == {
+            "name": "January break",
+            "days_until": 10,
+            "pupils_return": "2027-02-18",
+        }
+        # Mid-break, it moves on to the one after. No return date is published here.
+        now.return_value = datetime(2028, 5, 27)
+        assert sensor.native_value == date(2028, 6, 29)
+        assert sensor.extra_state_attributes["pupils_return"] is None

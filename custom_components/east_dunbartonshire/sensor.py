@@ -15,7 +15,7 @@ from homeassistant.util import dt as dt_util
 from .const import BIN_TYPES, DOMAIN
 from .coordinator import EastDunbartonshireCoordinator
 from .planning import PlanningCoordinator
-from .school_holidays import SchoolHolidaysCoordinator
+from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
 
 _SCHOOL_DEVICE = DeviceInfo(
     identifiers={(DOMAIN, "east_dunbartonshire_school_holidays")},
@@ -35,6 +35,7 @@ async def async_setup_entry(
     ]
     if "school_holidays" in data:
         entities.append(SchoolHolidayYearsSensor(data["school_holidays"]))
+        entities.append(NextSchoolBreakSensor(data["school_holidays"]))
     planning_key = f"{entry.entry_id}_planning"
     if planning_key in data:
         entities.append(PlanningApplicationsSensor(data[planning_key], entry))
@@ -104,6 +105,39 @@ class SchoolHolidayYearsSensor(CoordinatorEntity[SchoolHolidaysCoordinator], Sen
         if not self.coordinator.data:
             return None
         return ", ".join(self.coordinator.data.available_years)
+
+
+class NextSchoolBreakSensor(CoordinatorEntity[SchoolHolidaysCoordinator], SensorEntity):
+    """First day of the next school break."""
+
+    _attr_has_entity_name = True
+    _attr_name = "Next school break"
+    _attr_unique_id = "east_dunbartonshire_next_school_break"
+    _attr_device_class = SensorDeviceClass.DATE
+    _attr_device_info = _SCHOOL_DEVICE
+
+    def _next_break(self) -> SchoolHolidayEvent | None:
+        if not self.coordinator.data:
+            return None
+        return self.coordinator.data.next_break(dt_util.now().date())
+
+    @property
+    def native_value(self) -> datetime.date | None:
+        upcoming = self._next_break()
+        return upcoming.start if upcoming else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        upcoming = self._next_break()
+        if not upcoming:
+            return {}
+        return {
+            "name": upcoming.summary,
+            "days_until": (upcoming.start - dt_util.now().date()).days,
+            "pupils_return": (
+                upcoming.pupils_return.isoformat() if upcoming.pupils_return else None
+            ),
+        }
 
 
 # ---------------------------------------------------------------------------
