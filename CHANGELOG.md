@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.6.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.5.0...v0.6.0) (2026-12-29)
+
+
+### Features
+
+* add the council's daily gritting action and forecast ([fc2a724](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/fc2a724a8e823cf8f111fc1251a9bf29de03d5c1))
+
+
+### Bug Fixes
+
+* add council-wide entities once when several addresses are set up ([3203a07](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/3203a07e0d4c06573d383f2bfd6d65402255908b)), refs [#147](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/147)
+
 ## [0.5.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.4.0...v0.5.0) (2026-12-29)
 
 
