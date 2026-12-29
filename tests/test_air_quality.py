@@ -64,3 +64,9 @@ def test_sensor_ignores_an_old_reading():
         now.return_value = MEASURED.replace(hour=15)
         assert sensor.native_value is None
         assert sensor.extra_state_attributes == {}
+
+
+def test_sensor_unit_names_the_index():
+    sensor = AirQualitySensor(SimpleNamespace(data=None), "EDB1")
+
+    assert sensor._attr_native_unit_of_measurement == "DAQI"

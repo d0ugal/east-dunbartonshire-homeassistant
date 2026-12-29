@@ -42,7 +42,7 @@ Once configured, the integration creates:
 - **Next school break** — date sensor with `name`, `days_until` and `pupils_return` attributes
 - **Gritting action** — the council's planned action in its own words, such as "No Action Required", with `action`, `forecast` and `reported` attributes. The council updates it by 3pm each day from October to April. It reads unknown if the latest report is out of date
 - **Road closures** — a calendar with the road, dates, stretch affected and reason. The dates are read from sentences on the council's website: closures without clear dates are left out, and a missing or wrong year is worked out from the weekday. Check the council's page before relying on it
-- **Air quality** — one sensor each for Bearsden, Bishopbriggs, Kirkintilloch and Milngavie, with the Daily Air Quality Index from 1 (best) to 10, and `band`, `measured` and `pollutants` attributes. Data from [Scottish Air Quality](https://www.scottishairquality.scot), © Crown copyright, under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)
+- **Air quality** — one sensor each for Bearsden, Bishopbriggs, Kirkintilloch and Milngavie, with the Daily Air Quality Index (DAQI) from 1 (best) to 10, and `band`, `measured` and `pollutants` attributes. Data from [Scottish Air Quality](https://www.scottishairquality.scot), © Crown copyright, under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)
 - **Geo location entities** — one per nearby planning application (within your configured search radius), shown as map pins; each entity includes `address`, `description`, `date_modified`, and `url` attributes
 
 ## Privacy
