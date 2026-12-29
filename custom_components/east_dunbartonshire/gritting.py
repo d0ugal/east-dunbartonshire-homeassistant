@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import html
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -10,6 +9,7 @@ from datetime import datetime, timedelta
 from homeassistant.util import dt as dt_util
 
 from .coordinator import SourceCoordinator
+from .webpage import page_text
 
 GRITTING_URL = (
     "https://www.eastdunbarton.gov.uk/services/a-z-of-services/roads-pavements-transport/gritting/"
@@ -54,10 +54,7 @@ class GrittingCoordinator(SourceCoordinator[GrittingReport | None]):
 
 def parse_report(page: str) -> GrittingReport | None:
     """Return the report, or None if the page does not have one."""
-    # Each paragraph becomes a line, whatever tags are nested in it.
-    text = re.sub(r"</(?:p|h\d|div|li)>|<br[^>]*>", "\n", page, flags=re.IGNORECASE)
-    text = html.unescape(re.sub(r"<[^>]+>", "", text)).replace("\xa0", " ")
-    match = _REPORT.search(text)
+    match = _REPORT.search(page_text(page))
     if not match:
         return None
     when = "{day} {month} {year} ".format(**match.groupdict()) + match["time"].replace(".", ":")
