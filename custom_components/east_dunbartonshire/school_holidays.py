@@ -12,6 +12,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import RETRY_INTERVAL, UPDATE_INTERVAL
+from .errors import describe_error
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -73,7 +74,7 @@ class SchoolHolidaysCoordinator(DataUpdateCoordinator[SchoolHolidaysData]):
             holidays = await _fetch_school_holidays(self.session)
         except Exception as err:
             self.update_interval = RETRY_INTERVAL
-            raise UpdateFailed(f"Error fetching school holidays: {err}") from err
+            raise UpdateFailed(f"Error fetching school holidays: {describe_error(err)}") from None
         self.update_interval = UPDATE_INTERVAL
         return holidays
 
