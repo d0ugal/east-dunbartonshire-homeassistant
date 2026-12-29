@@ -5,14 +5,16 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from . import EastDunbartonshireConfigEntry
 from .bins import BinCollection, BinsCoordinator
-from .entity import ROADS, SCHOOLS, CouncilEntity, PropertyEntity
-from .road_closures import RoadClosure, RoadClosuresCoordinator
+from .const import DOMAIN
+from .entity import SCHOOLS, CouncilEntity, PropertyEntity
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
 
 # The coordinators do the fetching.
@@ -25,6 +27,13 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the calendars."""
+    # The road closures calendar was removed, but Home Assistant would keep its entity.
+    registry = er.async_get(hass)
+    if removed := registry.async_get_entity_id(
+        Platform.CALENDAR, DOMAIN, f"{DOMAIN}_road_closures_calendar"
+    ):
+        registry.async_remove(removed)
+
     data = entry.runtime_data
     council = data.council
     async_add_entities([BinCollectionsCalendar(data.bins, entry, "calendar")])
@@ -34,7 +43,6 @@ async def async_setup_entry(
             [
                 SchoolHolidaysCalendar(council.school_holidays, "school_holidays_calendar"),
                 InServiceDaysCalendar(council.school_holidays, "in_service_days_calendar"),
-                RoadClosuresCalendar(council.road_closures, "road_closures_calendar"),
             ]
         ),
     )
@@ -114,31 +122,6 @@ class InServiceDaysCalendar(SchoolCalendar):
         return self.coordinator.data.in_service_days if self.coordinator.data else []
 
 
-class RoadClosuresCalendar(CouncilEntity[RoadClosuresCoordinator], CalendarEntity):
-    """Emergency and scheduled road closures."""
-
-    _attr_translation_key = "road_closures"
-    _attr_device_info = ROADS
-
-    def _closures(self) -> list[RoadClosure]:
-        return self.coordinator.data.closures if self.coordinator.data else []
-
-    @property
-    def event(self) -> CalendarEvent | None:
-        """Return a closure in progress, or else the next."""
-        now = dt_util.now()
-        # Sorted by start.
-        return next((_closure_event(c) for c in self._closures() if c.end > now), None)
-
-    async def async_get_events(
-        self, hass: HomeAssistant, start_date: datetime, end_date: datetime
-    ) -> list[CalendarEvent]:
-        """Return the closures that overlap two times."""
-        return [
-            _closure_event(c) for c in self._closures() if c.start < end_date and c.end > start_date
-        ]
-
-
 def _bin_event(collection: BinCollection) -> CalendarEvent:
     return CalendarEvent(
         start=collection.next_date,
@@ -149,13 +132,3 @@ def _bin_event(collection: BinCollection) -> CalendarEvent:
 
 def _school_event(event: SchoolHolidayEvent) -> CalendarEvent:
     return CalendarEvent(start=event.start, end=event.end, summary=event.summary)
-
-
-def _closure_event(closure: RoadClosure) -> CalendarEvent:
-    return CalendarEvent(
-        start=closure.start,
-        end=closure.end,
-        summary=closure.title,
-        location=closure.location,
-        description=closure.description,
-    )

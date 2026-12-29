@@ -23,7 +23,6 @@ async def async_get_config_entry_diagnostics(
     planning = entry.runtime_data.planning
     council = entry.runtime_data.council
     school = council.school_holidays
-    roads = council.road_closures
     return {
         "bins": _status(bins) | {"types": sorted(c.bin_class for c in bins.data or [])},
         "school_holidays": _status(school)
@@ -34,11 +33,6 @@ async def async_get_config_entry_diagnostics(
         "gritting": _status(council.gritting) | {"has_report": council.gritting.data is not None},
         "air_quality": _status(council.air_quality)
         | {"sites": sorted(council.air_quality.data or {})},
-        "road_closures": _status(roads)
-        | {
-            "closures": len(roads.data.closures) if roads.data else 0,
-            "unreadable": roads.data.unreadable if roads.data else 0,
-        },
         "planning": _status(planning)
         | {"applications": len(planning.data.applications) if planning.data else 0},
     }

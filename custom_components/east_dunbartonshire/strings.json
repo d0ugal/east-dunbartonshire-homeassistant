@@ -92,9 +92,6 @@
             "in_service_days": {
                 "name": "In-service days"
             },
-            "road_closures": {
-                "name": "Road closures"
-            },
             "school_holidays": {
                 "name": "School holidays"
             }

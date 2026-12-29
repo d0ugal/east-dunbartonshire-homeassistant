@@ -10,7 +10,6 @@ from homeassistant.util.hass_dict import HassKey
 from .air_quality import AirQualityCoordinator
 from .const import DOMAIN
 from .gritting import GrittingCoordinator
-from .road_closures import RoadClosuresCoordinator
 from .school_holidays import SchoolHolidaysCoordinator
 
 
@@ -26,7 +25,6 @@ class Council:
         self._hass = hass
         self.air_quality = AirQualityCoordinator(hass)
         self.gritting = GrittingCoordinator(hass)
-        self.road_closures = RoadClosuresCoordinator(hass)
         self.school_holidays = SchoolHolidaysCoordinator(hass)
         # Callbacks that add an entry's copy of the entities. The first entry is the
         # owner: the only one whose callbacks have been called.
@@ -71,15 +69,9 @@ class Council:
 
     def _sources(
         self,
-    ) -> Iterator[
-        SchoolHolidaysCoordinator
-        | GrittingCoordinator
-        | RoadClosuresCoordinator
-        | AirQualityCoordinator
-    ]:
+    ) -> Iterator[SchoolHolidaysCoordinator | GrittingCoordinator | AirQualityCoordinator]:
         yield self.school_holidays
         yield self.gritting
-        yield self.road_closures
         yield self.air_quality
 
 
