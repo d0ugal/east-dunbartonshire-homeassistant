@@ -169,7 +169,7 @@ def _parse_feature(
     raw = attrs.get("DATEMODIFIED")
     if isinstance(raw, (int, float)):
         with contextlib.suppress(OSError, OverflowError, ValueError):
-            date_modified = datetime.utcfromtimestamp(raw / 1000).date()
+            date_modified = datetime.fromtimestamp(raw / 1000, UTC).date()
     url = (
         "https://planning.eastdunbarton.gov.uk/online-applications/"
         f"applicationDetails.do?activeTab=summary&keyVal={keyval}"
