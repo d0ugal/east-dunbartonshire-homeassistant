@@ -40,12 +40,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         domain_data["school_holidays"] = school_coordinator
 
     # Planning coordinator — proximity is relative to the HA home location.
-    # Optional data, see above: the council planning server is often down.
     planning_coordinator = PlanningCoordinator(hass, hass.config.latitude, hass.config.longitude)
-    await planning_coordinator.async_refresh()
     domain_data[f"{entry.entry_id}_planning"] = planning_coordinator
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # Optional data, and the council planning server is often down: fetch it in
+    # the background so a timeout does not hold up the other sensors. The planning
+    # entities are already listening, so they fill in when it completes.
+    entry.async_create_background_task(
+        hass, planning_coordinator.async_refresh(), "east_dunbartonshire planning refresh"
+    )
 
     # Several states depend on today's date, but the coordinators only refresh
     # daily, at whatever time Home Assistant started. Recalculate at local
