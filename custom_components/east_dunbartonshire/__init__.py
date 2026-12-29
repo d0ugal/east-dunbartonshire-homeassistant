@@ -14,6 +14,7 @@ from .coordinator import EastDunbartonshireCoordinator
 from .gritting import GrittingCoordinator
 from .planning import PlanningCoordinator
 from .school_holidays import SchoolHolidaysCoordinator
+from .shared import release_shared_entities
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -77,6 +78,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if unload_ok := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        release_shared_entities(hass, entry)
         domain_data = hass.data[DOMAIN]
         domain_data.pop(entry.entry_id)
         domain_data.pop(f"{entry.entry_id}_planning", None)
