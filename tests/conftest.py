@@ -97,6 +97,7 @@ _add(
     "homeassistant.components.sensor",
     SensorDeviceClass=types.SimpleNamespace(DATE="date"),
     SensorEntity=type("SensorEntity", (), {}),
+    SensorStateClass=types.SimpleNamespace(MEASUREMENT="measurement"),
 )
 _add(
     "homeassistant.components.binary_sensor",

@@ -33,6 +33,7 @@ def _diagnostics(bins, school, planning):
         "entry1": bins,
         "school_holidays": school,
         "gritting": _coordinator(None),
+        "air_quality": _coordinator(None),
         "entry1_planning": planning,
     }
     hass = SimpleNamespace(data={DOMAIN: data})

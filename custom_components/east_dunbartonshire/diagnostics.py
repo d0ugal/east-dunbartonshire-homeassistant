@@ -33,6 +33,8 @@ async def async_get_config_entry_diagnostics(
             "events": len(school.data.events) if school.data else 0,
         },
         "gritting": _status(gritting) | {"has_report": gritting.data is not None},
+        "air_quality": _status(data["air_quality"])
+        | {"sites": sorted(data["air_quality"].data or {})},
         "planning": _status(planning)
         | {"applications": len(planning.data.applications) if planning.data else 0},
     }

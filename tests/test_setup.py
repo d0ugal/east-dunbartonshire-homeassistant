@@ -69,6 +69,7 @@ def _setup(hass, *, bins, school, planning, finish_background=True):
         patch(f"{base}.EastDunbartonshireCoordinator", bins),
         patch(f"{base}.SchoolHolidaysCoordinator", school),
         patch(f"{base}.GrittingCoordinator", school),
+        patch(f"{base}.AirQualityCoordinator", school),
         patch(f"{base}.PlanningCoordinator", planning),
     ):
         return asyncio.run(run())

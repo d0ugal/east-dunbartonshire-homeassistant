@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import datetime
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
+from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import dt as dt_util
 
+from .air_quality import ATTRIBUTION, SITES, AirQualityCoordinator, AirQualityReading
 from .const import BIN_TYPES, DOMAIN
 from .coordinator import EastDunbartonshireCoordinator
 from .gritting import GrittingCoordinator
@@ -47,6 +48,7 @@ async def async_setup_entry(
                 SchoolHolidayYearsSensor(data["school_holidays"]),
                 NextSchoolBreakSensor(data["school_holidays"]),
                 GrittingSensor(data["gritting"]),
+                *(AirQualitySensor(data["air_quality"], site) for site in SITES),
             ]
         ),
     )
@@ -232,4 +234,48 @@ class GrittingSensor(CoordinatorEntity[GrittingCoordinator], SensorEntity):
             "action": report.action,
             "forecast": report.forecast,
             "reported": report.reported.isoformat(),
+        }
+
+
+# ---------------------------------------------------------------------------
+# Air quality sensors
+# ---------------------------------------------------------------------------
+
+
+class AirQualitySensor(CoordinatorEntity[AirQualityCoordinator], SensorEntity):
+    """Daily Air Quality Index at one monitoring site, unknown without a current reading."""
+
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:air-filter"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_attribution = ATTRIBUTION
+    _attr_device_info = DeviceInfo(
+        identifiers={(DOMAIN, "east_dunbartonshire_air_quality")},
+        name="East Dunbartonshire Air Quality",
+    )
+
+    def __init__(self, coordinator: AirQualityCoordinator, site: str) -> None:
+        super().__init__(coordinator)
+        self._site = site
+        self._attr_name = SITES[site]
+        self._attr_unique_id = f"east_dunbartonshire_air_quality_{site.lower()}"
+
+    def _reading(self) -> AirQualityReading | None:
+        reading = (self.coordinator.data or {}).get(self._site)
+        return reading if reading and reading.is_current() else None
+
+    @property
+    def native_value(self) -> int | None:
+        reading = self._reading()
+        return reading.index if reading else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        reading = self._reading()
+        if not reading:
+            return {}
+        return {
+            "band": reading.band,
+            "measured": reading.measured.isoformat(),
+            "pollutants": reading.pollutants,
         }
