@@ -132,8 +132,13 @@ async def _fetch_nearby(
         resp.raise_for_status()
         data = await resp.json()
 
+    # The server reports errors with a successful status. Reading one as "no
+    # applications" would remove every map pin, and re-add them as new later.
+    if "features" not in data:
+        raise ValueError("No features in the planning server response")
+
     nearby = []
-    for feature in data.get("features", []):
+    for feature in data["features"]:
         attrs = feature.get("attributes", {})
         centroid = feature.get("centroid")
         if not centroid:
