@@ -3,19 +3,13 @@
 from __future__ import annotations
 
 import json
-import logging
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .errors import describe_error
-
-_LOGGER = logging.getLogger(__name__)
+from .coordinator import SourceCoordinator
 
 AIR_QUALITY_URL = "https://www.scottishairquality.scot/latest"
 ATTRIBUTION = "© Crown copyright, Scottish Air Quality, licensed under the Open Government Licence"
@@ -36,14 +30,17 @@ _PAGE_DATA = re.compile(
 )
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class AirQualityReading:
+    """The latest reading from one site."""
+
     index: int  # Daily Air Quality Index, from 1 to 10
     measured: datetime
     pollutants: list[str]
 
     @property
     def band(self) -> str:
+        """Return the official name for this part of the index."""
         if self.index <= 3:
             return "Low"
         if self.index <= 6:
@@ -51,26 +48,20 @@ class AirQualityReading:
         return "High" if self.index <= 9 else "Very high"
 
     def is_current(self) -> bool:
+        """Return whether the reading is recent enough to show."""
         return dt_util.now() < self.measured + _VALID_FOR
 
 
-class AirQualityCoordinator(DataUpdateCoordinator[dict[str, AirQualityReading]]):
-    def __init__(self, hass: HomeAssistant) -> None:
-        super().__init__(
-            hass,
-            _LOGGER,
-            name="east_dunbartonshire_air_quality",
-            update_interval=timedelta(hours=1),
-        )
-        self.session = async_get_clientsession(hass)
+class AirQualityCoordinator(SourceCoordinator[dict[str, AirQualityReading]]):
+    """Fetches the latest reading from each site."""
 
-    async def _async_update_data(self) -> dict[str, AirQualityReading]:
-        try:
-            async with self.session.get(AIR_QUALITY_URL) as resp:
-                resp.raise_for_status()
-                return parse_readings(await resp.text())
-        except Exception as err:
-            raise UpdateFailed(f"Error fetching air quality: {describe_error(err)}") from None
+    source = "air quality"
+    interval = timedelta(hours=1)
+
+    async def _fetch(self) -> dict[str, AirQualityReading]:
+        async with self.session.get(AIR_QUALITY_URL) as resp:
+            resp.raise_for_status()
+            return parse_readings(await resp.text())
 
 
 def parse_readings(page: str) -> dict[str, AirQualityReading]:

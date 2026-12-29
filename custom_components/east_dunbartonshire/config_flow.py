@@ -5,10 +5,9 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-import voluptuous as vol
-from homeassistant import config_entries
+import probatio
+from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_NAME
-from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
@@ -20,30 +19,37 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from .bins import format_address, search_properties
 from .const import CONF_ADDRESS, CONF_UPRN, DEFAULT_NAME, DOMAIN
-from .coordinator import fetch_uprns, format_address
 from .errors import describe_error
 
 _LOGGER = logging.getLogger(__name__)
 
 
-class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class EastDunbartonshireConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Finds the user's property, and asks what to call it."""
+
     VERSION = 1
 
     def __init__(self) -> None:
+        """Start without any search results."""
         self._property_options: dict[str, str] = {}
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Start with the address search."""
         return await self.async_step_address(user_input)
 
-    async def async_step_address(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_address(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Search for the property."""
         errors: dict[str, str] = {}
 
         if user_input is not None:
             query = user_input[CONF_ADDRESS]
             try:
                 session = async_get_clientsession(self.hass)
-                results = await fetch_uprns(session, query)
+                results = await search_properties(session, query)
                 options = [(item["uprn"], format_address(item)) for item in results]
                 if not options:
                     errors["base"] = "no_results"
@@ -54,9 +60,9 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 _LOGGER.error("Error looking up address: %s", describe_error(err))
                 errors["base"] = "cannot_connect"
 
-        schema = vol.Schema(
+        schema = probatio.Schema(
             {
-                vol.Required(CONF_ADDRESS): TextSelector(
+                probatio.Required(CONF_ADDRESS): TextSelector(
                     TextSelectorConfig(type=TextSelectorType.TEXT)
                 )
             }
@@ -67,7 +73,10 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_select_uprn(self, user_input: dict[str, Any] | None = None) -> FlowResult:
+    async def async_step_select_uprn(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Choose from the results."""
         if user_input is not None:
             uprn = user_input[CONF_UPRN]
             address = self._property_options[uprn]
@@ -81,15 +90,15 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         options = [
             SelectOptionDict(value=pid, label=name) for pid, name in self._property_options.items()
         ]
-        schema = vol.Schema(
+        schema = probatio.Schema(
             {
-                vol.Required(CONF_UPRN): SelectSelector(
+                probatio.Required(CONF_UPRN): SelectSelector(
                     SelectSelectorConfig(
                         options=options,
                         mode=SelectSelectorMode.LIST,
                     )
                 ),
-                vol.Required(CONF_NAME, default=DEFAULT_NAME): TextSelector(
+                probatio.Required(CONF_NAME, default=DEFAULT_NAME): TextSelector(
                     TextSelectorConfig(type=TextSelectorType.TEXT)
                 ),
             }

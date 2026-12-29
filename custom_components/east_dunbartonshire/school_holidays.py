@@ -2,19 +2,14 @@
 
 from __future__ import annotations
 
-import logging
 import re
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from aiohttp import ClientSession
 
 from .const import RETRY_INTERVAL, UPDATE_INTERVAL
-from .errors import describe_error
-
-_LOGGER = logging.getLogger(__name__)
+from .coordinator import SourceCoordinator
 
 SCHOOL_HOLIDAYS_PAGE_URL = (
     "https://www.eastdunbarton.gov.uk/services/a-z-of-services/"
@@ -26,23 +21,37 @@ _PUPILS_RETURN = "pupils return"
 _LAST_DAY = "last day"
 
 
-@dataclass
+@dataclass(slots=True)
 class SchoolHolidayEvent:
+    """A holiday or in-service day."""
+
     summary: str
     start: date
     end: date  # exclusive end per iCal convention
     is_in_service_day: bool
     pupils_return: date | None = None
 
-    @property
-    def inclusive_end(self) -> date:
-        return self.end - timedelta(days=1)
+    def includes(self, day: date) -> bool:
+        """Return whether the day is in this entry."""
+        return self.start <= day < self.end
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class SchoolHolidaysData:
+    """The published calendars, with events sorted by start."""
+
     events: list[SchoolHolidayEvent]
     available_years: list[str]  # e.g. ["25-26", "26-27"]
+
+    @property
+    def holidays(self) -> list[SchoolHolidayEvent]:
+        """The events when everyone is off."""
+        return [e for e in self.events if not e.is_in_service_day]
+
+    @property
+    def in_service_days(self) -> list[SchoolHolidayEvent]:
+        """The events when only staff are in."""
+        return [e for e in self.events if e.is_in_service_day]
 
     def covers(self, day: date) -> bool:
         """Whether the published calendars say anything about this day."""
@@ -52,34 +61,26 @@ class SchoolHolidaysData:
         """Whether pupils are in school, or None if the calendar is not published."""
         if not self.covers(day):
             return None
-        return day.weekday() < 5 and not any(e.start <= day < e.end for e in self.events)
+        return day.weekday() < 5 and not any(e.includes(day) for e in self.events)
 
     def next_break(self, day: date) -> SchoolHolidayEvent | None:
         """The first break starting after this day."""
-        return next((e for e in self.events if not e.is_in_service_day and e.start > day), None)
+        return next((e for e in self.holidays if e.start > day), None)
 
 
-class SchoolHolidaysCoordinator(DataUpdateCoordinator[SchoolHolidaysData]):
-    def __init__(self, hass: HomeAssistant) -> None:
-        super().__init__(
-            hass,
-            _LOGGER,
-            name="east_dunbartonshire_school_holidays",
-            update_interval=UPDATE_INTERVAL,
-        )
-        self.session = async_get_clientsession(hass)
+class SchoolHolidaysCoordinator(SourceCoordinator[SchoolHolidaysData]):
+    """Fetches the school calendars."""
 
-    async def _async_update_data(self) -> SchoolHolidaysData:
-        try:
-            holidays = await _fetch_school_holidays(self.session)
-        except Exception as err:
-            self.update_interval = RETRY_INTERVAL
-            raise UpdateFailed(f"Error fetching school holidays: {describe_error(err)}") from None
-        self.update_interval = UPDATE_INTERVAL
-        return holidays
+    source = "school holidays"
+    interval = UPDATE_INTERVAL
+    retry_interval = RETRY_INTERVAL
+
+    async def _fetch(self) -> SchoolHolidaysData:
+        return await fetch_school_holidays(self.session)
 
 
-async def _fetch_school_holidays(session) -> SchoolHolidaysData:
+async def fetch_school_holidays(session: ClientSession) -> SchoolHolidaysData:
+    """Fetch every calendar the council has published."""
     async with session.get(SCHOOL_HOLIDAYS_PAGE_URL) as resp:
         resp.raise_for_status()
         html = await resp.text()

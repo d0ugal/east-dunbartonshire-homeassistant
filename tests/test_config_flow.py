@@ -9,8 +9,8 @@ from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
+from custom_components.east_dunbartonshire.bins import PROPERTY_SEARCH_URL
 from custom_components.east_dunbartonshire.const import DOMAIN
-from custom_components.east_dunbartonshire.coordinator import EAST_DUNBARTONSHIRE_UPRN_URL
 
 from .conftest import Council
 
@@ -43,7 +43,7 @@ async def test_adding_a_property(
     name: str,
     title: str,
 ) -> None:
-    aioclient_mock.get(EAST_DUNBARTONSHIRE_UPRN_URL, json=ADDRESSES)
+    aioclient_mock.get(PROPERTY_SEARCH_URL, json=ADDRESSES)
 
     result = await _search(hass)
     assert result["type"] is FlowResultType.FORM
@@ -79,13 +79,13 @@ async def test_search_problems_can_be_corrected(
     response: dict,
     error: str,
 ) -> None:
-    aioclient_mock.get(EAST_DUNBARTONSHIRE_UPRN_URL, **response)
+    aioclient_mock.get(PROPERTY_SEARCH_URL, **response)
     result = await _search(hass)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": error}
 
     aioclient_mock.clear_requests()
-    aioclient_mock.get(EAST_DUNBARTONSHIRE_UPRN_URL, json=ADDRESSES)
+    aioclient_mock.get(PROPERTY_SEARCH_URL, json=ADDRESSES)
     result = await _search(hass, result["flow_id"])
     assert result["step_id"] == "select_uprn"
 
@@ -94,7 +94,7 @@ async def test_a_property_can_only_be_added_once(
     hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
     entry.add_to_hass(hass)
-    aioclient_mock.get(EAST_DUNBARTONSHIRE_UPRN_URL, json=ADDRESSES)
+    aioclient_mock.get(PROPERTY_SEARCH_URL, json=ADDRESSES)
     result = await _search(hass)
 
     result = await hass.config_entries.flow.async_configure(

@@ -2,82 +2,67 @@
 
 from __future__ import annotations
 
-import datetime
+from datetime import date
+from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
+from . import EastDunbartonshireConfigEntry
 from .air_quality import ATTRIBUTION, SITES, AirQualityCoordinator, AirQualityReading
-from .const import BIN_TYPES, DOMAIN
-from .coordinator import EastDunbartonshireCoordinator
+from .bins import BinCollection, BinsCoordinator
+from .const import BIN_TYPES
+from .entity import AIR_QUALITY, ROADS, SCHOOLS, CouncilEntity, PropertyEntity
 from .gritting import GrittingCoordinator
 from .planning import PlanningCoordinator
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
-from .shared import add_shared_entities
-
-_SCHOOL_DEVICE = DeviceInfo(
-    identifiers={(DOMAIN, "east_dunbartonshire_school_holidays")},
-    name="East Dunbartonshire Schools",
-)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: EastDunbartonshireConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    data = hass.data[DOMAIN]
-    coordinator: EastDunbartonshireCoordinator = data[entry.entry_id]
-    entities: list[SensorEntity] = [
-        BinSensor(coordinator, entry, bin_class, name) for bin_class, name in BIN_TYPES.items()
-    ]
-    planning_key = f"{entry.entry_id}_planning"
-    if planning_key in data:
-        entities.append(PlanningApplicationsSensor(data[planning_key], entry))
-    async_add_entities(entities)
-    add_shared_entities(
-        hass,
-        entry,
+    """Add the sensors."""
+    data = entry.runtime_data
+    council = data.council
+    async_add_entities(
+        [
+            *(BinSensor(data.bins, entry, bin_class) for bin_class in BIN_TYPES),
+            PlanningApplicationsSensor(data.planning, entry, "planning_nearby"),
+        ]
+    )
+    council.async_add_entities(
+        entry.entry_id,
         lambda: async_add_entities(
             [
-                SchoolHolidayYearsSensor(data["school_holidays"]),
-                NextSchoolBreakSensor(data["school_holidays"]),
-                GrittingSensor(data["gritting"]),
-                *(AirQualitySensor(data["air_quality"], site) for site in SITES),
+                SchoolHolidayYearsSensor(council.school_holidays, "school_holiday_years"),
+                NextSchoolBreakSensor(council.school_holidays, "next_school_break"),
+                GrittingSensor(council.gritting, "gritting_action"),
+                *(AirQualitySensor(council.air_quality, site) for site in SITES),
             ]
         ),
     )
 
 
-# ---------------------------------------------------------------------------
-# Bin sensors
-# ---------------------------------------------------------------------------
+class BinSensor(PropertyEntity[BinsCoordinator], SensorEntity):
+    """The next collection date of one type of bin."""
 
-
-class BinSensor(CoordinatorEntity[EastDunbartonshireCoordinator], SensorEntity):
-    _attr_has_entity_name = True
     _attr_device_class = SensorDeviceClass.DATE
 
     def __init__(
-        self,
-        coordinator: EastDunbartonshireCoordinator,
-        entry: ConfigEntry,
-        bin_class: str,
-        name: str,
+        self, coordinator: BinsCoordinator, entry: EastDunbartonshireConfigEntry, bin_class: str
     ) -> None:
-        super().__init__(coordinator)
+        """Set up the sensor for a type of bin."""
+        super().__init__(coordinator, entry, bin_class)
         self._bin_class = bin_class
-        self._attr_name = name
-        self._attr_unique_id = f"{entry.entry_id}_{bin_class}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-        )
+        self._attr_name = BIN_TYPES[bin_class]
+
+    def _collection(self) -> BinCollection | None:
+        collections = self.coordinator.data or []
+        return next((c for c in collections if c.bin_class == self._bin_class), None)
 
     @property
     def available(self) -> bool:
@@ -86,53 +71,40 @@ class BinSensor(CoordinatorEntity[EastDunbartonshireCoordinator], SensorEntity):
         return super().available or (known is not None and known >= dt_util.now().date())
 
     @property
-    def native_value(self) -> datetime.date | None:
-        if not self.coordinator.data:
-            return None
-        for collection in self.coordinator.data:
-            if collection.bin_class == self._bin_class:
-                return collection.next_date
-        return None
+    def native_value(self) -> date | None:
+        """Return the date, or None if the property does not have this bin."""
+        collection = self._collection()
+        return collection.next_date if collection else None
 
     @property
-    def extra_state_attributes(self) -> dict:
-        if not self.coordinator.data:
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return how far away the date is."""
+        collection = self._collection()
+        if not collection:
             return {}
-        for collection in self.coordinator.data:
-            if collection.bin_class == self._bin_class:
-                days = (collection.next_date - dt_util.now().date()).days
-                return {"days_until": days}
-        return {}
+        return {"days_until": (collection.next_date - dt_util.now().date()).days}
 
 
-# ---------------------------------------------------------------------------
-# School holiday sensors
-# ---------------------------------------------------------------------------
+class SchoolHolidayYearsSensor(CouncilEntity[SchoolHolidaysCoordinator], SensorEntity):
+    """The school years with published dates. It changes when a new one comes out."""
 
-
-class SchoolHolidayYearsSensor(CoordinatorEntity[SchoolHolidaysCoordinator], SensorEntity):
-    """Tracks which academic years' data is available. Automating on state change detects new releases."""
-
-    _attr_has_entity_name = True
     _attr_name = "School holiday years available"
-    _attr_unique_id = "east_dunbartonshire_school_holiday_years"
-    _attr_device_info = _SCHOOL_DEVICE
+    _attr_device_info = SCHOOLS
 
     @property
     def native_value(self) -> str | None:
+        """Return the years, such as "26-27, 27-28"."""
         if not self.coordinator.data:
             return None
         return ", ".join(self.coordinator.data.available_years)
 
 
-class NextSchoolBreakSensor(CoordinatorEntity[SchoolHolidaysCoordinator], SensorEntity):
+class NextSchoolBreakSensor(CouncilEntity[SchoolHolidaysCoordinator], SensorEntity):
     """First day of the next school break."""
 
-    _attr_has_entity_name = True
     _attr_name = "Next school break"
-    _attr_unique_id = "east_dunbartonshire_next_school_break"
     _attr_device_class = SensorDeviceClass.DATE
-    _attr_device_info = _SCHOOL_DEVICE
+    _attr_device_info = SCHOOLS
 
     def _next_break(self) -> SchoolHolidayEvent | None:
         if not self.coordinator.data:
@@ -140,12 +112,14 @@ class NextSchoolBreakSensor(CoordinatorEntity[SchoolHolidaysCoordinator], Sensor
         return self.coordinator.data.next_break(dt_util.now().date())
 
     @property
-    def native_value(self) -> datetime.date | None:
+    def native_value(self) -> date | None:
+        """Return the first day."""
         upcoming = self._next_break()
         return upcoming.start if upcoming else None
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the details of the break."""
         upcoming = self._next_break()
         if not upcoming:
             return {}
@@ -158,32 +132,20 @@ class NextSchoolBreakSensor(CoordinatorEntity[SchoolHolidaysCoordinator], Sensor
         }
 
 
-# ---------------------------------------------------------------------------
-# Planning applications sensors
-# ---------------------------------------------------------------------------
+class PlanningApplicationsSensor(PropertyEntity[PlanningCoordinator], SensorEntity):
+    """How many planning applications are nearby."""
 
-
-class PlanningApplicationsSensor(CoordinatorEntity[PlanningCoordinator], SensorEntity):
-    _attr_has_entity_name = True
     _attr_name = "Nearby planning applications"
     _attr_native_unit_of_measurement = "applications"
 
-    def __init__(self, coordinator: PlanningCoordinator, entry: ConfigEntry) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{entry.entry_id}_planning_nearby"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-        )
-
     @property
     def native_value(self) -> int | None:
-        if not self.coordinator.data:
-            return None
-        return len(self.coordinator.data.applications)
+        """Return the number of applications."""
+        return len(self.coordinator.data.applications) if self.coordinator.data else None
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the ten most recent applications."""
         if not self.coordinator.data:
             return {}
         return {
@@ -193,7 +155,7 @@ class PlanningApplicationsSensor(CoordinatorEntity[PlanningCoordinator], SensorE
                     "reference": a.reference,
                     "address": a.address,
                     "description": a.description,
-                    "date_modified": (a.date_modified.isoformat() if a.date_modified else None),
+                    "date_modified": a.date_modified.isoformat() if a.date_modified else None,
                     "distance_m": a.distance_m,
                     "url": a.url,
                 }
@@ -202,31 +164,23 @@ class PlanningApplicationsSensor(CoordinatorEntity[PlanningCoordinator], SensorE
         }
 
 
-# ---------------------------------------------------------------------------
-# Gritting sensor
-# ---------------------------------------------------------------------------
-
-
-class GrittingSensor(CoordinatorEntity[GrittingCoordinator], SensorEntity):
+class GrittingSensor(CouncilEntity[GrittingCoordinator], SensorEntity):
     """The council's gritting action in its own words, unknown without a current report."""
 
-    _attr_has_entity_name = True
     _attr_name = "Gritting action"
     _attr_icon = "mdi:snowflake-alert"
-    _attr_unique_id = "east_dunbartonshire_gritting_action"
-    _attr_device_info = DeviceInfo(
-        identifiers={(DOMAIN, "east_dunbartonshire_gritting")},
-        name="East Dunbartonshire Roads",
-    )
+    _attr_device_info = ROADS
 
     @property
     def native_value(self) -> str | None:
+        """Return the action, as far as fits in a state."""
         report = self.coordinator.data
         # Home Assistant does not accept states over 255 characters.
         return report.action[:255] if report and report.is_current() else None
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return the whole report, and its date."""
         report = self.coordinator.data
         if not report:
             return {}
@@ -237,30 +191,21 @@ class GrittingSensor(CoordinatorEntity[GrittingCoordinator], SensorEntity):
         }
 
 
-# ---------------------------------------------------------------------------
-# Air quality sensors
-# ---------------------------------------------------------------------------
-
-
-class AirQualitySensor(CoordinatorEntity[AirQualityCoordinator], SensorEntity):
+class AirQualitySensor(CouncilEntity[AirQualityCoordinator], SensorEntity):
     """Daily Air Quality Index at one monitoring site, unknown without a current reading."""
 
-    _attr_has_entity_name = True
     _attr_icon = "mdi:air-filter"
     _attr_state_class = SensorStateClass.MEASUREMENT
     # The index has no physical unit, so this names the scale.
     _attr_native_unit_of_measurement = "DAQI"
     _attr_attribution = ATTRIBUTION
-    _attr_device_info = DeviceInfo(
-        identifiers={(DOMAIN, "east_dunbartonshire_air_quality")},
-        name="East Dunbartonshire Air Quality",
-    )
+    _attr_device_info = AIR_QUALITY
 
     def __init__(self, coordinator: AirQualityCoordinator, site: str) -> None:
-        super().__init__(coordinator)
+        """Set up the sensor for a monitoring site."""
+        super().__init__(coordinator, f"air_quality_{site.lower()}")
         self._site = site
         self._attr_name = SITES[site]
-        self._attr_unique_id = f"east_dunbartonshire_air_quality_{site.lower()}"
 
     def _reading(self) -> AirQualityReading | None:
         reading = (self.coordinator.data or {}).get(self._site)
@@ -268,11 +213,13 @@ class AirQualitySensor(CoordinatorEntity[AirQualityCoordinator], SensorEntity):
 
     @property
     def native_value(self) -> int | None:
+        """Return the index."""
         reading = self._reading()
         return reading.index if reading else None
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return what the index is based on."""
         reading = self._reading()
         if not reading:
             return {}

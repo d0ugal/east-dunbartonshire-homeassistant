@@ -1,8 +1,8 @@
-"""Unit tests for coordinator parsing functions."""
+"""Unit tests for reading bin collections."""
 
 from datetime import date
 
-from custom_components.east_dunbartonshire.coordinator import _parse_html, format_address
+from custom_components.east_dunbartonshire.bins import format_address, parse_collections
 
 # ---------------------------------------------------------------------------
 # East Dunbartonshire — address formatter
@@ -45,30 +45,30 @@ EAST_DUN_HTML = """
 """
 
 
-def test_parse_html_returns_all_bins():
-    results = _parse_html(EAST_DUN_HTML)
+def testparse_collections_returns_all_bins():
+    results = parse_collections(EAST_DUN_HTML)
     assert len(results) == 3
 
 
-def test_parse_html_bin_classes():
-    results = _parse_html(EAST_DUN_HTML)
+def testparse_collections_bin_classes():
+    results = parse_collections(EAST_DUN_HTML)
     classes = {r.bin_class for r in results}
     assert classes == {"food-caddy", "garden-bin", "rubbish-bin"}
 
 
-def test_parse_html_dates():
-    results = _parse_html(EAST_DUN_HTML)
+def testparse_collections_dates():
+    results = parse_collections(EAST_DUN_HTML)
     by_class = {r.bin_class: r.next_date for r in results}
     assert by_class["food-caddy"] == date(2025, 4, 21)
     assert by_class["garden-bin"] == date(2025, 4, 23)
     assert by_class["rubbish-bin"] == date(2025, 4, 25)
 
 
-def test_parse_html_bad_date_skipped():
+def testparse_collections_bad_date_skipped():
     html = '<td class="food-caddy">Food caddy</td><td><span>not a date</span></td>'
-    results = _parse_html(html)
+    results = parse_collections(html)
     assert results == []
 
 
-def test_parse_html_empty():
-    assert _parse_html("") == []
+def testparse_collections_empty():
+    assert parse_collections("") == []

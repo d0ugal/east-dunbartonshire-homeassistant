@@ -1,107 +1,59 @@
-"""Data coordinator for the East Dunbartonshire integration."""
+"""Base coordinator for the council's data sources."""
 
 from __future__ import annotations
 
 import logging
-import re
-from dataclasses import dataclass
-from datetime import date, datetime
+from abc import abstractmethod
+from datetime import timedelta
+from typing import TYPE_CHECKING, ClassVar
 
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import CONF_UPRN, DOMAIN, RETRY_INTERVAL, UPDATE_INTERVAL
+from .const import DOMAIN
 from .errors import describe_error
+
+if TYPE_CHECKING:
+    from . import EastDunbartonshireConfigEntry
 
 _LOGGER = logging.getLogger(__name__)
 
-EAST_DUNBARTONSHIRE_URL = (
-    "https://www.eastdunbarton.gov.uk/services/a-z-of-services/"
-    "bins-waste-and-recycling/bins-and-recycling/collections/"
-)
-EAST_DUNBARTONSHIRE_UPRN_URL = "https://www.eastdunbarton.gov.uk/umbraco/api/bincollection/GetUPRNs"
 
+class SourceCoordinator[DataT](DataUpdateCoordinator[DataT]):
+    """Fetches one source, without letting personal details into the log."""
 
-@dataclass
-class BinCollection:
-    bin_class: str
-    name: str
-    next_date: date
+    source: ClassVar[str]
+    interval: ClassVar[timedelta]
+    # Used instead after a failure, for sources that are fetched less often.
+    retry_interval: ClassVar[timedelta | None] = None
 
-
-class EastDunbartonshireCoordinator(DataUpdateCoordinator[list[BinCollection]]):
-    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+    def __init__(
+        self, hass: HomeAssistant, entry: EastDunbartonshireConfigEntry | None = None
+    ) -> None:
+        """Set up the source, for one property or, without an entry, the whole council."""
         super().__init__(
             hass,
             _LOGGER,
-            name=DOMAIN,
-            update_interval=UPDATE_INTERVAL,
+            # Explicitly None if shared. Home Assistant would otherwise link it to the
+            # entry being set up, and stop updating it when that entry is unloaded.
+            config_entry=entry,
+            name=f"{DOMAIN} {self.source}",
+            update_interval=self.interval,
         )
-        self._entry = entry
         self.session = async_get_clientsession(hass)
 
-    async def _async_update_data(self) -> list[BinCollection]:
-        uprn = self._entry.data[CONF_UPRN]
+    @abstractmethod
+    async def _fetch(self) -> DataT:
+        """Fetch and parse the source. Any exception counts as a failed update."""
+
+    async def _async_update_data(self) -> DataT:
         try:
-            collections = await _fetch_collections(self.session, uprn)
+            data = await self._fetch()
         except Exception as err:
-            self.update_interval = RETRY_INTERVAL
-            raise UpdateFailed(f"Error fetching bin collections: {describe_error(err)}") from None
-        if not collections:
-            return self._no_collections()
-        self.update_interval = UPDATE_INTERVAL
-        return collections
-
-    def _no_collections(self) -> list[BinCollection]:
-        """Handle a page without any bin dates, such as a maintenance page."""
-        # Some properties may have no collections of their own, so once a second
-        # fetch agrees with the first, go back to checking daily.
-        confirmed = self.data == []
-        self.update_interval = UPDATE_INTERVAL if confirmed else RETRY_INTERVAL
-        if self.data:
-            raise UpdateFailed("The council website returned no bin dates")
-        return []
-
-
-async def _fetch_collections(session, uprn: str) -> list[BinCollection]:
-    async with session.get(EAST_DUNBARTONSHIRE_URL, params={"uprn": uprn}) as resp:
-        resp.raise_for_status()
-        html = await resp.text()
-    return _parse_html(html)
-
-
-def _parse_html(html: str) -> list[BinCollection]:
-    rows = re.findall(
-        r'<td class="([^"]+)">([^<]+)</td>\s*<td>.*?<span>([^<]+)</span>',
-        html,
-        re.DOTALL,
-    )
-    collections = []
-    for css_class, name, date_str in rows:
-        try:
-            next_date = datetime.strptime(date_str.strip(), "%A, %d %B %Y").date()
-            collections.append(
-                BinCollection(
-                    bin_class=css_class.strip(),
-                    name=name.strip(),
-                    next_date=next_date,
-                )
-            )
-        except ValueError:
-            _LOGGER.warning("Could not parse bin collection date: %s", date_str)
-    return collections
-
-
-async def fetch_uprns(session, address: str) -> list[dict]:
-    async with session.get(EAST_DUNBARTONSHIRE_UPRN_URL, params={"address": address}) as resp:
-        resp.raise_for_status()
-        return await resp.json()
-
-
-def format_address(item: dict) -> str:
-    parts = [item.get("addressLine1", ""), item.get("town", "")]
-    if item.get("postcode"):
-        parts.append(item["postcode"])
-    return ", ".join(p for p in parts if p)
+            if self.retry_interval:
+                self.update_interval = self.retry_interval
+            # Drop the original error, as its message can contain the request URL.
+            raise UpdateFailed(f"Error fetching {self.source}: {describe_error(err)}") from None
+        self.update_interval = self.interval
+        return data

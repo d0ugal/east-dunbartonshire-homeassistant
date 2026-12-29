@@ -513,7 +513,7 @@
     'supported_features': 0,
     'translation_key': None,
     'unique_id': 'entry1_geo_TP/ED/26/0001',
-    'unit_of_measurement': None,
+    'unit_of_measurement': <UnitOfLength.KILOMETERS: 'km'>,
   })
 # ---
 # name: test_entities[geo_location][geo_location.tp_ed_26_0001-state]
@@ -526,6 +526,7 @@
       <EntityStateAttribute.LATITUDE: 'latitude'>: 55.9525,
       <EntityStateAttribute.LONGITUDE: 'longitude'>: -3.1746,
       <GeolocationEntityStateAttribute.SOURCE: 'source'>: 'east_dunbartonshire_planning',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfLength.KILOMETERS: 'km'>,
       'url': 'https://planning.eastdunbarton.gov.uk/online-applications/applicationDetails.do?activeTab=summary&keyVal=KEY1',
     }),
     'context': <ANY>,
@@ -570,7 +571,7 @@
     'supported_features': 0,
     'translation_key': None,
     'unique_id': 'entry1_geo_TP/ED/26/0002',
-    'unit_of_measurement': None,
+    'unit_of_measurement': <UnitOfLength.KILOMETERS: 'km'>,
   })
 # ---
 # name: test_entities[geo_location][geo_location.tp_ed_26_0002-state]
@@ -583,6 +584,7 @@
       <EntityStateAttribute.LATITUDE: 'latitude'>: 55.9535,
       <EntityStateAttribute.LONGITUDE: 'longitude'>: -3.1746,
       <GeolocationEntityStateAttribute.SOURCE: 'source'>: 'east_dunbartonshire_planning',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: <UnitOfLength.KILOMETERS: 'km'>,
       'url': 'https://planning.eastdunbarton.gov.uk/online-applications/applicationDetails.do?activeTab=summary&keyVal=KEY2',
     }),
     'context': <ANY>,

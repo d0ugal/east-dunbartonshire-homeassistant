@@ -2,125 +2,92 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.geo_location import GeolocationEvent
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform, UnitOfLength
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import DOMAIN
-from .planning import PlanningApplication, PlanningCoordinator
-
-_SOURCE = "east_dunbartonshire_planning"
+from . import EastDunbartonshireConfigEntry
+from .planning import PlanningApplication
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: EastDunbartonshireConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    data = hass.data[DOMAIN]
-    planning_key = f"{entry.entry_id}_planning"
-    if planning_key not in data:
-        return
-
-    coordinator: PlanningCoordinator = data[planning_key]
-    manager = _PlanningGeoManager(hass, coordinator, entry, async_add_entities)
-    data[f"{entry.entry_id}_planning_geo"] = manager
-    # Trigger initial population if data is already available
-    manager.async_handle_update()
-
-
-def _unique_id(entry: ConfigEntry, reference: str) -> str:
-    return f"{entry.entry_id}_geo_{reference}"
-
-
-class _PlanningGeoManager:
-    """Manages the lifecycle of PlanningApplicationGeoLocation entities."""
-
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        coordinator: PlanningCoordinator,
-        entry: ConfigEntry,
-        async_add_entities: AddEntitiesCallback,
-    ) -> None:
-        self._hass = hass
-        self._coordinator = coordinator
-        self._entry = entry
-        self._async_add_entities = async_add_entities
-        self._entities: dict[str, PlanningApplicationGeoLocation] = {}
-        entry.async_on_unload(coordinator.async_add_listener(self.async_handle_update))
+    """Keep one map pin for each nearby application."""
+    coordinator = entry.runtime_data.planning
+    registry = er.async_get(hass)
+    pins: dict[str, PlanningApplicationPin] = {}
 
     @callback
-    def async_handle_update(self) -> None:
-        if not self._coordinator.data:
+    def _update() -> None:
+        # The data from before a failed update still stands.
+        if not coordinator.data:
             return
-
-        new_apps = {
-            a.reference: a
-            for a in self._coordinator.data.applications
-            if a.latitude is not None and a.longitude is not None
-        }
-        current_refs = set(self._entities)
+        nearby = {a.reference: a for a in coordinator.data.applications}
 
         # Remove applications no longer nearby, including any that went while Home
         # Assistant was not running. Removing only the entity would leave it behind
         # as unavailable; removing its registry entry removes both.
-        registry = er.async_get(self._hass)
-        wanted = {_unique_id(self._entry, ref) for ref in new_apps}
-        for item in er.async_entries_for_config_entry(registry, self._entry.entry_id):
-            if item.domain == "geo_location" and item.unique_id not in wanted:
+        wanted = {_unique_id(entry, reference) for reference in nearby}
+        for item in er.async_entries_for_config_entry(registry, entry.entry_id):
+            if item.domain == Platform.GEO_LOCATION and item.unique_id not in wanted:
                 registry.async_remove(item.entity_id)
-        for ref in current_refs - new_apps.keys():
-            del self._entities[ref]
+        for reference in pins.keys() - nearby.keys():
+            del pins[reference]
 
-        # Update existing entities
-        for ref in current_refs & new_apps.keys():
-            self._entities[ref].async_update_from_application(new_apps[ref])
+        for reference in pins.keys() & nearby.keys():
+            pins[reference].async_set_application(nearby[reference])
+            pins[reference].async_write_ha_state()
 
-        # Add new applications
-        to_add = [
-            PlanningApplicationGeoLocation(app, self._entry)
-            for ref, app in new_apps.items()
-            if ref not in current_refs
-        ]
-        if to_add:
-            for entity in to_add:
-                self._entities[entity._app.reference] = entity
-            self._async_add_entities(to_add)
+        added = {
+            reference: PlanningApplicationPin(entry, application)
+            for reference, application in nearby.items()
+            if reference not in pins
+        }
+        pins.update(added)
+        async_add_entities(added.values())
+
+    entry.async_on_unload(coordinator.async_add_listener(_update))
+    _update()
 
 
-class PlanningApplicationGeoLocation(GeolocationEvent):
+def _unique_id(entry: EastDunbartonshireConfigEntry, reference: str) -> str:
+    return f"{entry.entry_id}_geo_{reference}"
+
+
+class PlanningApplicationPin(GeolocationEvent):
     """A single planning application shown as a map pin."""
 
     _attr_should_poll = False
-    _attr_source = _SOURCE
     _attr_has_entity_name = True
+    _attr_source = "east_dunbartonshire_planning"
+    _attr_unit_of_measurement = UnitOfLength.KILOMETERS
 
-    def __init__(self, app: PlanningApplication, entry: ConfigEntry) -> None:
-        self._app = app
-        self._attr_unique_id = _unique_id(entry, app.reference)
-        self._attr_name = app.reference
-        self._attr_latitude = app.latitude
-        self._attr_longitude = app.longitude
-        self._attr_distance = (app.distance_m or 0) / 1000.0  # km
+    def __init__(
+        self, entry: EastDunbartonshireConfigEntry, application: PlanningApplication
+    ) -> None:
+        """Name the pin after the application's reference."""
+        self._attr_unique_id = _unique_id(entry, application.reference)
+        self._attr_name = application.reference
+        self.async_set_application(application)
 
     @callback
-    def async_update_from_application(self, app: PlanningApplication) -> None:
-        self._app = app
-        self._attr_latitude = app.latitude
-        self._attr_longitude = app.longitude
-        self._attr_distance = (app.distance_m or 0) / 1000.0
-        self.async_write_ha_state()
-
-    @property
-    def extra_state_attributes(self) -> dict:
-        return {
-            "address": self._app.address,
-            "description": self._app.description,
+    def async_set_application(self, application: PlanningApplication) -> None:
+        """Update the pin from the latest details."""
+        self._attr_latitude = application.latitude
+        self._attr_longitude = application.longitude
+        self._attr_distance = application.distance_m / 1000
+        self._attr_extra_state_attributes: dict[str, Any] = {
+            "address": application.address,
+            "description": application.description,
             "date_modified": (
-                self._app.date_modified.isoformat() if self._app.date_modified else None
+                application.date_modified.isoformat() if application.date_modified else None
             ),
-            "url": self._app.url,
+            "url": application.url,
         }

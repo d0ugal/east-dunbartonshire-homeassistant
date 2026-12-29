@@ -4,19 +4,19 @@ from __future__ import annotations
 
 import contextlib
 import json
-import logging
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from math import asin, cos, radians, sin, sqrt
+from typing import TYPE_CHECKING, Any
 
+from aiohttp import ClientSession
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .errors import describe_error
+from .coordinator import SourceCoordinator
 from .grid import latlon_to_grid
 
-_LOGGER = logging.getLogger(__name__)
+if TYPE_CHECKING:
+    from . import EastDunbartonshireConfigEntry
 
 _ARCGIS_QUERY = (
     "https://planning.eastdunbarton.gov.uk/server/rest/services/"
@@ -31,53 +31,49 @@ _GRID_SQUARE_M = 1000
 _RECENT_DAYS = 90
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class PlanningApplication:
+    """A planning application, and where it is."""
+
     reference: str
     address: str
     description: str
     date_modified: date | None
     url: str
-    distance_m: int | None = None
-    latitude: float | None = None
-    longitude: float | None = None
+    distance_m: int
+    latitude: float
+    longitude: float
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class PlanningData:
+    """The applications near the home."""
+
     applications: list[PlanningApplication] = field(default_factory=list)
     search_radius_m: int = DEFAULT_RADIUS_M
 
 
-class PlanningCoordinator(DataUpdateCoordinator[PlanningData]):
-    def __init__(
-        self,
-        hass: HomeAssistant,
-        lat: float,
-        lon: float,
-        radius_m: int = DEFAULT_RADIUS_M,
-    ) -> None:
-        super().__init__(
-            hass,
-            _LOGGER,
-            name="east_dunbartonshire_planning",
-            update_interval=timedelta(hours=4),
-        )
-        self._lat = lat
-        self._lon = lon
-        self._radius_m = radius_m
-        self._easting, self._northing = latlon_to_grid(lat, lon)
-        self.session = async_get_clientsession(hass)
+class PlanningCoordinator(SourceCoordinator[PlanningData]):
+    """Fetches the applications near the Home Assistant home location."""
 
-    async def _async_update_data(self) -> PlanningData:
-        try:
-            return await _fetch_nearby(
-                self.session, self._easting, self._northing, self._lat, self._lon, self._radius_m
-            )
-        except Exception as err:
-            raise UpdateFailed(
-                f"Error fetching planning applications: {describe_error(err)}"
-            ) from None
+    source = "planning applications"
+    interval = timedelta(hours=4)
+
+    def __init__(self, hass: HomeAssistant, entry: EastDunbartonshireConfigEntry) -> None:
+        """Work out where to search."""
+        super().__init__(hass, entry)
+        self._latitude, self._longitude = hass.config.latitude, hass.config.longitude
+        self._easting, self._northing = latlon_to_grid(self._latitude, self._longitude)
+
+    async def _fetch(self) -> PlanningData:
+        return await fetch_nearby(
+            self.session,
+            self._easting,
+            self._northing,
+            self._latitude,
+            self._longitude,
+            DEFAULT_RADIUS_M,
+        )
 
 
 def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -103,14 +99,15 @@ def _search_box(easting: int, northing: int, radius_m: int) -> dict[str, int]:
     }
 
 
-async def _fetch_nearby(
-    session,
+async def fetch_nearby(
+    session: ClientSession,
     home_easting: int,
     home_northing: int,
     home_lat: float,
     home_lon: float,
     radius_m: int,
 ) -> PlanningData:
+    """Fetch the recent applications within the radius, most recent first."""
     bbox = _search_box(home_easting, home_northing, radius_m)
     cutoff_ms = int((datetime.now(UTC) - timedelta(days=_RECENT_DAYS)).timestamp() * 1000)
     params = {
@@ -157,7 +154,7 @@ async def _fetch_nearby(
 
 
 def _parse_feature(
-    attrs: dict, distance_m: int, latitude: float, longitude: float
+    attrs: dict[str, Any], distance_m: int, latitude: float, longitude: float
 ) -> PlanningApplication | None:
     keyval = attrs.get("KEYVAL", "")
     if not keyval:
