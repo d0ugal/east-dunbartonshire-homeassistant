@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.3.5...v0.4.0) (2026-12-29)
+
+
+### Features
+
+* add a bin collection today binary sensor ([9ff9086](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/9ff9086ab0c1484923177b4311dfb290f317072e))
+
+
+### Bug Fixes
+
+* recalculate date-based states at local midnight ([b4db388](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/b4db388f61b8b22f2b8a2955f7b6631fde8d56d2))
+
 ## [0.3.5](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.3.4...v0.3.5) (2026-10-20)
 
 
