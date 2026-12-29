@@ -14,6 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import BIN_TYPES, DOMAIN
 from .coordinator import EastDunbartonshireCoordinator
+from .gritting import GrittingCoordinator
 from .planning import PlanningCoordinator
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
 
@@ -36,6 +37,8 @@ async def async_setup_entry(
     if "school_holidays" in data:
         entities.append(SchoolHolidayYearsSensor(data["school_holidays"]))
         entities.append(NextSchoolBreakSensor(data["school_holidays"]))
+    if "gritting" in data:
+        entities.append(GrittingSensor(data["gritting"]))
     planning_key = f"{entry.entry_id}_planning"
     if planning_key in data:
         entities.append(PlanningApplicationsSensor(data[planning_key], entry))
@@ -187,4 +190,39 @@ class PlanningApplicationsSensor(CoordinatorEntity[PlanningCoordinator], SensorE
                 }
                 for a in self.coordinator.data.applications[:10]
             ],
+        }
+
+
+# ---------------------------------------------------------------------------
+# Gritting sensor
+# ---------------------------------------------------------------------------
+
+
+class GrittingSensor(CoordinatorEntity[GrittingCoordinator], SensorEntity):
+    """The council's gritting action in its own words, unknown without a current report."""
+
+    _attr_has_entity_name = True
+    _attr_name = "Gritting action"
+    _attr_icon = "mdi:snowflake-alert"
+    _attr_unique_id = "east_dunbartonshire_gritting_action"
+    _attr_device_info = DeviceInfo(
+        identifiers={(DOMAIN, "east_dunbartonshire_gritting")},
+        name="East Dunbartonshire Roads",
+    )
+
+    @property
+    def native_value(self) -> str | None:
+        report = self.coordinator.data
+        # Home Assistant does not accept states over 255 characters.
+        return report.action[:255] if report and report.is_current() else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        report = self.coordinator.data
+        if not report:
+            return {}
+        return {
+            "action": report.action,
+            "forecast": report.forecast,
+            "reported": report.reported.isoformat(),
         }

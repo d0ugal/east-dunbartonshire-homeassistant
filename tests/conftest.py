@@ -2,7 +2,7 @@
 
 import sys
 import types
-from datetime import datetime
+from datetime import UTC, datetime
 
 
 def _add(name: str, **attrs) -> types.ModuleType:
@@ -86,7 +86,11 @@ sys.modules["homeassistant.helpers"].entity_registry = sys.modules[
 _add("homeassistant.helpers.entity_platform", AddEntitiesCallback=object)
 _add("homeassistant.helpers.event", async_track_time_change=lambda *a, **k: lambda: None)
 _add("homeassistant.util")
-_add("homeassistant.util.dt", now=datetime.now)
+_add(
+    "homeassistant.util.dt",
+    now=lambda: datetime.now(UTC),
+    get_default_time_zone=lambda: UTC,
+)
 sys.modules["homeassistant.util"].dt = sys.modules["homeassistant.util.dt"]
 _add("homeassistant.components")
 _add(

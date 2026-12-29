@@ -29,7 +29,12 @@ def _diagnostics(bins, school, planning):
         title="1 Private Road",
         data={"uprn": "PRIVATE-UPRN", "address": "1 Private Road"},
     )
-    data = {"entry1": bins, "school_holidays": school, "entry1_planning": planning}
+    data = {
+        "entry1": bins,
+        "school_holidays": school,
+        "gritting": _coordinator(None),
+        "entry1_planning": planning,
+    }
     hass = SimpleNamespace(data={DOMAIN: data})
     return asyncio.run(async_get_config_entry_diagnostics(hass, entry))
 
