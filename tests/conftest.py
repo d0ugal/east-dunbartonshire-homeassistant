@@ -42,7 +42,7 @@ class _DataUpdateCoordinatorMeta(type):
 
 class _DataUpdateCoordinator(metaclass=_DataUpdateCoordinatorMeta):
     def __init__(self, *args, **kwargs):
-        pass
+        self.data = None
 
 
 class _CoordinatorEntity:

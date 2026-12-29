@@ -49,8 +49,20 @@ class EastDunbartonshireCoordinator(DataUpdateCoordinator[list[BinCollection]]):
         except Exception as err:
             self.update_interval = RETRY_INTERVAL
             raise UpdateFailed(f"Error fetching bin collections: {describe_error(err)}") from None
+        if not collections:
+            return self._no_collections()
         self.update_interval = UPDATE_INTERVAL
         return collections
+
+    def _no_collections(self) -> list[BinCollection]:
+        """Handle a page without any bin dates, such as a maintenance page."""
+        # Some properties may have no collections of their own, so once a second
+        # fetch agrees with the first, go back to checking daily.
+        confirmed = self.data == []
+        self.update_interval = UPDATE_INTERVAL if confirmed else RETRY_INTERVAL
+        if self.data:
+            raise UpdateFailed("The council website returned no bin dates")
+        return []
 
 
 async def _fetch_collections(session, uprn: str) -> list[BinCollection]:

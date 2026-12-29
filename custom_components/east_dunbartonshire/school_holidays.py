@@ -85,6 +85,8 @@ async def _fetch_school_holidays(session) -> SchoolHolidaysData:
         html = await resp.text()
 
     ics_urls = re.findall(r'href="([^"]+school-holidays[^"]+\.ics)"', html, re.IGNORECASE)
+    if not ics_urls:
+        raise ValueError("No calendars found on the school holidays page")
     # Make absolute
     ics_urls = [
         u if u.startswith("http") else f"https://www.eastdunbarton.gov.uk{u}" for u in ics_urls

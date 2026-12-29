@@ -33,3 +33,24 @@ def test_retries_sooner_until_a_fetch_succeeds(coordinator, fetch):
 
         assert asyncio.run(coordinator._async_update_data()) == "data"
         assert coordinator.update_interval == UPDATE_INTERVAL
+
+
+def test_page_without_dates_keeps_the_known_ones():
+    coordinator = EastDunbartonshireCoordinator(None, SimpleNamespace(data={"uprn": "1"}))
+    coordinator.data = ["known date"]
+
+    with patch(f"{BASE}.coordinator._fetch_collections", AsyncMock(return_value=[])):
+        with pytest.raises(UpdateFailed):
+            asyncio.run(coordinator._async_update_data())
+
+    assert coordinator.update_interval == RETRY_INTERVAL
+
+
+def test_property_without_collections_is_checked_again_then_daily():
+    coordinator = EastDunbartonshireCoordinator(None, SimpleNamespace(data={"uprn": "1"}))
+
+    with patch(f"{BASE}.coordinator._fetch_collections", AsyncMock(return_value=[])):
+        for interval in (RETRY_INTERVAL, UPDATE_INTERVAL):
+            coordinator.data = asyncio.run(coordinator._async_update_data())
+            assert coordinator.data == []
+            assert coordinator.update_interval == interval
