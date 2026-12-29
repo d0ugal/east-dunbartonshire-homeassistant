@@ -12,8 +12,7 @@ from homeassistant.util import dt as dt_util
 
 from . import EastDunbartonshireConfigEntry
 from .bins import BinCollection, BinsCoordinator
-from .entity import GARDEN_WASTE, SCHOOLS, CouncilEntity, PropertyEntity
-from .garden_waste import GardenWasteCoordinator
+from .entity import SCHOOLS, CouncilEntity, PropertyEntity
 from .school_holidays import SchoolHolidaysCoordinator
 
 # The coordinators do the fetching.
@@ -37,7 +36,6 @@ async def async_setup_entry(
                 InServiceDayTodaySensor(schools, "in_service_day_today"),
                 SchoolDaySensor(schools, "today", 0),
                 SchoolDaySensor(schools, "tomorrow", 1),
-                PermitsOnSaleSensor(data.council.garden_waste, "garden_waste_permits_on_sale"),
             ]
         ),
     )
@@ -122,22 +120,3 @@ class SchoolDaySensor(SchoolBinarySensor):
         if not self.coordinator.data:
             return None
         return self.coordinator.data.is_school_day(dt_util.now().date() + self._offset)
-
-
-class PermitsOnSaleSensor(CouncilEntity[GardenWasteCoordinator], BinarySensorEntity):
-    """On from when a season's garden waste permits go on sale until it ends."""
-
-    _attr_translation_key = "garden_waste_permits_on_sale"
-    _attr_device_info = GARDEN_WASTE
-
-    @property
-    def is_on(self) -> bool | None:
-        """Return whether a permit can be bought."""
-        if not self.coordinator.data:
-            return None
-        return self.coordinator.data.is_open(dt_util.now().date())
-
-    @property
-    def extra_state_attributes(self) -> dict[str, Any]:
-        """Return the year of the season that the council last mentioned."""
-        return {"season": self.coordinator.data.season} if self.coordinator.data else {}
