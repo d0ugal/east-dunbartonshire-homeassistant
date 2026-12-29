@@ -1,0 +1,51 @@
+blueprint:
+  name: "East Dunbartonshire: gritting alert"
+  description: >-
+    Notifies you when the council's daily winter report says anything other than
+    "No Action Required", with the forecast. A hint to allow extra time in the
+    morning, not a safety warning.
+  domain: automation
+  source_url: https://github.com/d0ugal/east-dunbartonshire-homeassistant/blob/main/blueprints/automation/east_dunbartonshire/gritting_planned.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    gritting_sensor:
+      name: Gritting action
+      selector:
+        entity:
+          filter:
+            - integration: east_dunbartonshire
+              domain: sensor
+    phone:
+      name: Phone
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+
+mode: single
+
+triggers:
+  # The report date changes daily, even if the action is worded the same.
+  - trigger: state
+    entity_id: !input gritting_sensor
+    attribute: reported
+
+variables:
+  gritting_sensor: !input gritting_sensor
+
+conditions:
+  - condition: template
+    value_template: >-
+      {{ has_value(gritting_sensor)
+         and 'no action' not in states(gritting_sensor) | lower
+         and trigger.to_state.attributes.get('reported') is not none }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: "Gritting: {{ states(gritting_sensor) }}"
+    message: "{{ state_attr(gritting_sensor, 'forecast') }}"
+    data:
+      tag: east_dunbartonshire_gritting

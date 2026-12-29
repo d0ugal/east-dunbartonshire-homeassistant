@@ -1,0 +1,76 @@
+blueprint:
+  name: "East Dunbartonshire: bin day Live Activity"
+  description: >-
+    Shows which bins are due today on your phone, from the morning until the
+    collection is likely to be over. Needs the Home Assistant companion app. On
+    phones without Live Activities it is a normal notification.
+  domain: automation
+  source_url: https://github.com/d0ugal/east-dunbartonshire-homeassistant/blob/main/blueprints/automation/east_dunbartonshire/bin_day.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    bin_sensor:
+      name: Bin collection today
+      description: The "Bin collection today" sensor for your property.
+      selector:
+        entity:
+          filter:
+            - integration: east_dunbartonshire
+              domain: binary_sensor
+    phone:
+      name: Phone
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    show_at:
+      name: Show at
+      default: "06:00:00"
+      selector:
+        time:
+    clear_at:
+      name: Clear at
+      description: Must be later in the day than the time to show it.
+      default: "12:00:00"
+      selector:
+        time:
+
+mode: queued
+
+triggers:
+  - trigger: time
+    at:
+      - !input show_at
+      - !input clear_at
+  - trigger: state
+    entity_id: !input bin_sensor
+  - trigger: homeassistant
+    event: start
+
+variables:
+  bin_sensor: !input bin_sensor
+
+actions:
+  - if:
+      - condition: time
+        after: !input show_at
+        before: !input clear_at
+      - condition: state
+        entity_id: !input bin_sensor
+        state: "on"
+    then:
+      - domain: mobile_app
+        type: notify
+        device_id: !input phone
+        title: Bin day
+        message: "{{ state_attr(bin_sensor, 'bins') | join(', ') }}"
+        data:
+          tag: east_dunbartonshire_bin_day
+          live_update: true
+    else:
+      - domain: mobile_app
+        type: notify
+        device_id: !input phone
+        message: clear_notification
+        data:
+          tag: east_dunbartonshire_bin_day
