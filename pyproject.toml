@@ -48,3 +48,8 @@ source = ["custom_components/east_dunbartonshire"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+
+[tool.pyright]
+include = ["custom_components"]
+# Home Assistant's properties are cached ones, which pyright does not let you override.
+reportIncompatibleVariableOverride = false

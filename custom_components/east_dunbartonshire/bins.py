@@ -6,7 +6,7 @@ import logging
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from aiohttp import ClientSession
 
@@ -22,13 +22,13 @@ BINS_URL = (
 PROPERTY_SEARCH_URL = "https://www.eastdunbarton.gov.uk/umbraco/api/bincollection/GetUPRNs"
 
 
-class Property(TypedDict, total=False):
+class Property(TypedDict):
     """An address search result."""
 
     uprn: str
-    addressLine1: str
-    town: str
-    postcode: str
+    addressLine1: NotRequired[str]
+    town: NotRequired[str]
+    postcode: NotRequired[str]
 
 
 @dataclass(frozen=True, slots=True)
