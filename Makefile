@@ -1,7 +1,7 @@
 RUFF_VERSION ?= 0.15.9
 RUFF = docker run --rm -v "$(PWD)":/src -w /src ghcr.io/astral-sh/ruff:$(RUFF_VERSION)
 
-.PHONY: lint format test test-live
+.PHONY: lint format types test test-live
 
 lint:
 	$(RUFF) check .
@@ -9,6 +9,9 @@ lint:
 
 format:
 	$(RUFF) format .
+
+types:
+	uv run --extra dev mypy
 
 test:
 	uv run --extra dev pytest --cov
