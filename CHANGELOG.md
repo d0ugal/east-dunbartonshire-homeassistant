@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.5.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.4.0...v0.5.0) (2026-12-29)
+
+
+### Features
+
+* add diagnostics without personal details ([c233e8e](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/c233e8e1e84fe76d1ab61311e1032fa74308dca5)), refs [#119](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/119)
+* add school day and next school break sensors ([52cfd86](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/52cfd864bb97abca90fd2f341acf9e1466cc16ec))
+* let users name the property instead of using its address ([a5fff7a](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/a5fff7a0773b2d076659f1c87da8763a9cd6b59d))
+
+
+### Bug Fixes
+
+* **deps:** update aiohttp to 3.14.5 for security fixes ([b4d21d7](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/b4d21d7313cc02032623c1f0b6a6995e5e27fc8c))
+* fetch planning applications in the background ([e4f898b](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/e4f898be9a25286fe1a3e7a61a7fb80f5f56fb85))
+* keep personal details out of error messages ([4edefdf](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/4edefdff39e374ce3542b63be92b0c2bf843b830))
+* keep showing known bin dates while the council website is unavailable ([0002e8f](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/0002e8f8d5c7372f4e7123c130e73e9879b43781))
+* remove map pins for planning applications that are no longer listed ([df1e5aa](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/df1e5aa446e5c32fb714a507e4b33e2c1d319cf8))
+* retry a failed council website fetch after an hour ([2ec5cc4](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/2ec5cc42c7aa31242e2c0eb9992646694a64e275))
+* stop re-creating every planning map pin on each update ([74cc77a](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/74cc77a7f4b8d67bc03d57ab7c96be2998ff547c))
+* stop sending the exact home location when searching for planning applications ([09c1894](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/09c1894de6b4c7885cf118615c99f5dadc335d7b))
+* treat council responses without usable data as failed fetches ([fd26a50](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/fd26a505ab01fcbfc70c70f9a5d3955993691665)), refs [#120](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/120)
+* treat school holidays as whole breaks ([458795e](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/458795e76d91a48ce6f29e036c636408cb2445b5))
+
 ## [0.4.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.3.5...v0.4.0) (2026-12-29)
 
 
