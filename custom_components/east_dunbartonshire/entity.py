@@ -12,6 +12,7 @@ from .air_quality import AIR_QUALITY_URL
 from .bins import BINS_URL
 from .const import DOMAIN
 from .coordinator import SourceCoordinator
+from .garden_waste import GARDEN_WASTE_URL
 from .road_closures import ROAD_CLOSURES_URL
 from .school_holidays import SCHOOL_HOLIDAYS_PAGE_URL
 
@@ -33,6 +34,12 @@ AIR_QUALITY = DeviceInfo(
     translation_key="air_quality",
     entry_type=DeviceEntryType.SERVICE,
     configuration_url=AIR_QUALITY_URL,
+)
+GARDEN_WASTE = DeviceInfo(
+    identifiers={(DOMAIN, "east_dunbartonshire_garden_waste")},
+    translation_key="garden_waste",
+    entry_type=DeviceEntryType.SERVICE,
+    configuration_url=GARDEN_WASTE_URL,
 )
 
 

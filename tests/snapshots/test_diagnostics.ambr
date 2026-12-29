@@ -18,6 +18,13 @@
       ]),
       'update_interval': '1 day, 0:00:00',
     }),
+    'garden_waste': dict({
+      'last_error': 'Error fetching garden waste permits: ClientResponseError (HTTP 500)',
+      'last_update_success': False,
+      'on_sale': None,
+      'season': None,
+      'update_interval': '1:00:00',
+    }),
     'gritting': dict({
       'has_report': False,
       'last_error': 'Error fetching gritting report: ClientResponseError (HTTP 500)',
@@ -67,6 +74,13 @@
         'garden-bin',
         'rubbish-bin',
       ]),
+      'update_interval': '1 day, 0:00:00',
+    }),
+    'garden_waste': dict({
+      'last_error': None,
+      'last_update_success': True,
+      'on_sale': False,
+      'season': 2027,
       'update_interval': '1 day, 0:00:00',
     }),
     'gritting': dict({

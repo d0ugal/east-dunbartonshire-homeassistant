@@ -23,7 +23,14 @@ from .conftest import Council
 
 BIN = "sensor.home_food_caddy"
 SCHOOL_DAY = "binary_sensor.east_dunbartonshire_schools_school_day_today"
-OPTIONAL = ("school_holidays", "gritting", "road_closures", "air_quality", "planning")
+OPTIONAL = (
+    "school_holidays",
+    "gritting",
+    "road_closures",
+    "air_quality",
+    "garden_waste",
+    "planning",
+)
 
 
 async def _tick(hass: HomeAssistant, freezer: FrozenDateTimeFactory, delta: timedelta) -> None:
@@ -64,6 +71,7 @@ async def test_optional_sources_can_all_fail(
         "sensor.east_dunbartonshire_roads_gritting_action",
         "calendar.east_dunbartonshire_roads_road_closures",
         "sensor.east_dunbartonshire_air_quality_bearsden",
+        "binary_sensor.east_dunbartonshire_garden_waste_permits_on_sale",
         "sensor.home_nearby_planning_applications",
     ):
         assert hass.states.get(entity_id).state == "unavailable"
