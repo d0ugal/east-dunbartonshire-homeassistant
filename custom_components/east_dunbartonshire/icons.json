@@ -40,6 +40,11 @@
                 "default": "mdi:beach"
             }
         },
+        "event": {
+            "new_planning_application": {
+                "default": "mdi:home-plus"
+            }
+        },
         "sensor": {
             "air_quality": {
                 "default": "mdi:air-filter"
