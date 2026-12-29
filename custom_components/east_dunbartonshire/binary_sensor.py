@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -34,6 +36,8 @@ async def async_setup_entry(
         [
             SchoolHolidayTodaySensor(sc),
             InServiceDayTodaySensor(sc),
+            SchoolDaySensor(sc, "today", 0),
+            SchoolDaySensor(sc, "tomorrow", 1),
         ]
     )
 
@@ -110,3 +114,23 @@ class InServiceDayTodaySensor(CoordinatorEntity[SchoolHolidaysCoordinator], Bina
         return any(
             e.start <= today < e.end for e in self.coordinator.data.events if e.is_in_service_day
         )
+
+
+class SchoolDaySensor(CoordinatorEntity[SchoolHolidaysCoordinator], BinarySensorEntity):
+    """On when pupils are due in school: not a weekend, holiday or in-service day."""
+
+    _attr_has_entity_name = True
+    _attr_icon = "mdi:school"
+    _attr_device_info = _SCHOOL_DEVICE
+
+    def __init__(self, coordinator: SchoolHolidaysCoordinator, when: str, offset_days: int) -> None:
+        super().__init__(coordinator)
+        self._offset = timedelta(days=offset_days)
+        self._attr_name = f"School day {when}"
+        self._attr_unique_id = f"east_dunbartonshire_school_day_{when}"
+
+    @property
+    def is_on(self) -> bool | None:
+        if not self.coordinator.data:
+            return None
+        return self.coordinator.data.is_school_day(dt_util.now().date() + self._offset)

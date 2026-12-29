@@ -35,6 +35,8 @@ Once configured, the integration creates:
 - **Sensors** — one per bin type (Food caddy, Green bin, Grey bin), showing the date of the next collection with a `days_until` attribute
 - **Bin collection today** — binary sensor that is on all day when a bin is due, with a `bins` attribute listing which ones. It keeps working from the last known dates if the council website is unavailable
 - **School holidays** — calendars for holidays and in-service days, with binary sensors for whether today is one. A holiday runs from the council's first listed day until pupils return, including weekends
+- **School day today / tomorrow** — binary sensors that are on when pupils are due in school: not a weekend, holiday or in-service day. They do not know about unplanned closures, and read unknown beyond the dates the council has published
+- **Next school break** — date sensor with `name`, `days_until` and `pupils_return` attributes
 - **Geo location entities** — one per nearby planning application (within your configured search radius), shown as map pins; each entity includes `address`, `description`, `date_modified`, and `url` attributes
 
 ## Example automations
