@@ -21,6 +21,7 @@ from homeassistant.helpers.selector import (
 
 from .const import CONF_ADDRESS, CONF_UPRN, DOMAIN
 from .coordinator import fetch_uprns, format_address
+from .errors import describe_error
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,8 +49,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 else:
                     self._property_options = dict(options)
                     return await self.async_step_select_uprn()
-            except Exception:
-                _LOGGER.exception("Error looking up address")
+            except Exception as err:
+                _LOGGER.error("Error looking up address: %s", describe_error(err))
                 errors["base"] = "cannot_connect"
 
         schema = vol.Schema(

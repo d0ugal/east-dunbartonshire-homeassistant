@@ -13,6 +13,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .errors import describe_error
+
 _LOGGER = logging.getLogger(__name__)
 
 _ARCGIS_QUERY = (
@@ -79,7 +81,9 @@ class PlanningCoordinator(DataUpdateCoordinator[PlanningData]):
                 self.session, easting, northing, self._lat, self._lon, self._radius_m
             )
         except Exception as err:
-            raise UpdateFailed(f"Error fetching planning applications: {err}") from err
+            raise UpdateFailed(
+                f"Error fetching planning applications: {describe_error(err)}"
+            ) from None
 
 
 def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

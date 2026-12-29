@@ -13,6 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import CONF_UPRN, DOMAIN, RETRY_INTERVAL, UPDATE_INTERVAL
+from .errors import describe_error
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -47,7 +48,7 @@ class EastDunbartonshireCoordinator(DataUpdateCoordinator[list[BinCollection]]):
             collections = await _fetch_collections(self.session, uprn)
         except Exception as err:
             self.update_interval = RETRY_INTERVAL
-            raise UpdateFailed(f"Error fetching bin collections: {err}") from err
+            raise UpdateFailed(f"Error fetching bin collections: {describe_error(err)}") from None
         self.update_interval = UPDATE_INTERVAL
         return collections
 
