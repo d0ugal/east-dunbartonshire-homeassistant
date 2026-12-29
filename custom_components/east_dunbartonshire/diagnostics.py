@@ -32,11 +32,6 @@ async def async_get_config_entry_diagnostics(
             "events": len(school.data.events) if school.data else 0,
         },
         "gritting": _status(council.gritting) | {"has_report": council.gritting.data is not None},
-        "garden_waste": _status(council.garden_waste)
-        | {
-            "season": council.garden_waste.data.season if council.garden_waste.data else None,
-            "on_sale": council.garden_waste.data.on_sale if council.garden_waste.data else None,
-        },
         "air_quality": _status(council.air_quality)
         | {"sites": sorted(council.air_quality.data or {})},
         "road_closures": _status(roads)

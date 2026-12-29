@@ -7,9 +7,6 @@
                     "on": "mdi:trash-can"
                 }
             },
-            "garden_waste_permits_on_sale": {
-                "default": "mdi:leaf"
-            },
             "in_service_day_today": {
                 "default": "mdi:human-male-board"
             },

@@ -9,7 +9,6 @@ from homeassistant.util.hass_dict import HassKey
 
 from .air_quality import AirQualityCoordinator
 from .const import DOMAIN
-from .garden_waste import GardenWasteCoordinator
 from .gritting import GrittingCoordinator
 from .road_closures import RoadClosuresCoordinator
 from .school_holidays import SchoolHolidaysCoordinator
@@ -26,7 +25,6 @@ class Council:
         """Create the sources, without fetching them."""
         self._hass = hass
         self.air_quality = AirQualityCoordinator(hass)
-        self.garden_waste = GardenWasteCoordinator(hass)
         self.gritting = GrittingCoordinator(hass)
         self.road_closures = RoadClosuresCoordinator(hass)
         self.school_holidays = SchoolHolidaysCoordinator(hass)
@@ -78,13 +76,11 @@ class Council:
         | GrittingCoordinator
         | RoadClosuresCoordinator
         | AirQualityCoordinator
-        | GardenWasteCoordinator
     ]:
         yield self.school_holidays
         yield self.gritting
         yield self.road_closures
         yield self.air_quality
-        yield self.garden_waste
 
 
 _COUNCIL: HassKey[Council] = HassKey(DOMAIN)

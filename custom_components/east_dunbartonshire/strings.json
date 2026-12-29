@@ -65,18 +65,12 @@
         },
         "air_quality": {
             "name": "East Dunbartonshire Air Quality"
-        },
-        "garden_waste": {
-            "name": "East Dunbartonshire Garden Waste"
         }
     },
     "entity": {
         "binary_sensor": {
             "bin_collection_today": {
                 "name": "Bin collection today"
-            },
-            "garden_waste_permits_on_sale": {
-                "name": "Permits on sale"
             },
             "in_service_day_today": {
                 "name": "In-service day today"

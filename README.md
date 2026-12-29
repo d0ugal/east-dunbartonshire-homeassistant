@@ -9,7 +9,6 @@ It is not made or endorsed by the council. It reads the council's public website
 - Get reminded which bin to put out, on the morning of the collection
 - Run a morning routine only on school days
 - Hear about gritting the evening before, and road closures before you set off
-- Remember to renew your green bin permit before the season starts
 - Find out about a planning application near you when it is lodged
 
 [Blueprints](#blueprints) cover most of these without writing any YAML.
@@ -75,12 +74,6 @@ You can add more than one property. The council-wide entities, such as school ho
 | --- | --- | --- |
 | Bearsden, Bishopbriggs, Kirkintilloch, Milngavie | Sensor | The [Daily Air Quality Index](https://www.scottishairquality.scot/air-quality/daqi) (DAQI) from 1, the best, to 10, with `band`, `measured` and `pollutants` attributes |
 
-### East Dunbartonshire Garden Waste
-
-| Entity | Type | What it shows |
-| --- | --- | --- |
-| Permits on sale | Binary sensor | On from when the council says a season's green bin permits are on sale, until that season ends in November. The `season` attribute is its year |
-
 ## Blueprints
 
 Ready-made automations that you set up from the Home Assistant interface. The notifications need the companion app.
@@ -90,7 +83,6 @@ Ready-made automations that you set up from the Home Assistant interface. The no
 | Bin day Live Activity | Shows today's bins on your phone until midday | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fd0ugal%2Feast-dunbartonshire-homeassistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feast_dunbartonshire%2Fbin_day.yaml) |
 | School day routine | Runs your actions at a set time, on school days only | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fd0ugal%2Feast-dunbartonshire-homeassistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feast_dunbartonshire%2Fschool_day.yaml) |
 | Gritting alert | Notifies you when the council plans to grit | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fd0ugal%2Feast-dunbartonshire-homeassistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feast_dunbartonshire%2Fgritting_planned.yaml) |
-| Garden waste permit | Reminds you to buy a green bin permit when they go on sale, and again two weeks before the season starts | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fd0ugal%2Feast-dunbartonshire-homeassistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feast_dunbartonshire%2Fgarden_waste_permit.yaml) |
 | New planning application | Notifies you when one appears nearby, optionally only if it mentions certain words | [Import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fd0ugal%2Feast-dunbartonshire-homeassistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feast_dunbartonshire%2Fplanning_application.yaml) |
 
 ## Example automation
@@ -116,7 +108,7 @@ automation:
 
 | Data | Checked |
 | --- | --- |
-| Bins, school holidays and garden waste permits | Daily, or hourly after a failure |
+| Bins and school holidays | Daily, or hourly after a failure |
 | Planning applications | Every 4 hours |
 | Road closures | Every 3 hours |
 | Gritting and air quality | Hourly |
@@ -130,7 +122,6 @@ If the council's website is down, the bin entities carry on with the dates they 
 - **Bins:** the council only publishes the next date for each bin, so the calendar does not look further ahead.
 - **Schools:** unplanned closures, such as for snow, are not included. Everything reads unknown beyond the dates the council has published.
 - **Gritting:** the council updates its report by 3pm each day from October to April. The sensor reads unknown when there is no current report. Do not rely on it for safety.
-- **Garden waste permits:** the council announces the sale in a sentence that it words differently each year, so the sensor may miss it. The blueprint reminds you on 14 February whatever the sensor says. The integration does not know whether you have a permit.
 - **Road closures:** the dates are read from sentences on the council's page. Closures without clear dates are left out, and a missing or wrong year is worked out from the weekday. Check the council's page before relying on one.
 - **Planning:** only applications changed in the last 90 days are shown. The council's planning server is often unavailable.
 
