@@ -45,7 +45,7 @@ class _PlanningGeoManager:
         self._entry = entry
         self._async_add_entities = async_add_entities
         self._entities: dict[str, PlanningApplicationGeoLocation] = {}
-        coordinator.async_add_listener(self.async_handle_update)
+        entry.async_on_unload(coordinator.async_add_listener(self.async_handle_update))
 
     @callback
     def async_handle_update(self) -> None:
@@ -76,7 +76,7 @@ class _PlanningGeoManager:
         ]
         if to_add:
             for entity in to_add:
-                self._entities[entity.unique_id or entity._app.reference] = entity
+                self._entities[entity._app.reference] = entity
             self._async_add_entities(to_add)
 
 

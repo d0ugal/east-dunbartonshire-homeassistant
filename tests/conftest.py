@@ -86,6 +86,12 @@ _add(
     "homeassistant.components.binary_sensor",
     BinarySensorEntity=type("BinarySensorEntity", (), {}),
 )
+_add(
+    "homeassistant.components.geo_location",
+    GeolocationEvent=type(
+        "GeolocationEvent", (), {"unique_id": property(lambda self: self._attr_unique_id)}
+    ),
+)
 _add("homeassistant.components.calendar", CalendarEntity=object, CalendarEvent=dict)
 _add(
     "homeassistant.helpers.selector",
