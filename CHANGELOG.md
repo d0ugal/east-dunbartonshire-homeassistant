@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.7.0...v0.8.0) (2026-12-29)
+
+
+### Features
+
+* show air quality readings with a DAQI unit ([3581c4a](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/3581c4a2f86fcb40c830d00cfa11e733c325fecd))
+
 ## [0.7.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.6.0...v0.7.0) (2026-12-29)
 
 
