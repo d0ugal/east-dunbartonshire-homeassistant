@@ -68,6 +68,12 @@ class BinSensor(CoordinatorEntity[EastDunbartonshireCoordinator], SensorEntity):
         )
 
     @property
+    def available(self) -> bool:
+        """Stay available through a failed fetch until the known date has passed."""
+        known = self.native_value
+        return super().available or (known is not None and known >= dt_util.now().date())
+
+    @property
     def native_value(self) -> datetime.date | None:
         if not self.coordinator.data:
             return None

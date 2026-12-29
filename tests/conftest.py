@@ -49,6 +49,10 @@ class _CoordinatorEntity:
     def __init__(self, coordinator):
         self.coordinator = coordinator
 
+    @property
+    def available(self):
+        return self.coordinator.last_update_success
+
     def __class_getitem__(cls, item):
         return cls
 

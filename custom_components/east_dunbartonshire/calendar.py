@@ -50,6 +50,11 @@ class BinCollectionsCalendar(CoordinatorEntity[EastDunbartonshireCoordinator], C
         )
 
     @property
+    def available(self) -> bool:
+        """Stay available through a failed fetch while a known date is still to come."""
+        return super().available or self.event is not None
+
+    @property
     def event(self) -> CalendarEvent | None:
         if not self.coordinator.data:
             return None
