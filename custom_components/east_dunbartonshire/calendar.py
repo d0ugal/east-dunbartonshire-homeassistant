@@ -15,6 +15,9 @@ from .entity import ROADS, SCHOOLS, CouncilEntity, PropertyEntity
 from .road_closures import RoadClosure, RoadClosuresCoordinator
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
 
+# The coordinators do the fetching.
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -40,7 +43,7 @@ async def async_setup_entry(
 class BinCollectionsCalendar(PropertyEntity[BinsCoordinator], CalendarEntity):
     """The next collection of each bin."""
 
-    _attr_name = "Bin collections"
+    _attr_translation_key = "bin_collections"
 
     @property
     def available(self) -> bool:
@@ -96,7 +99,7 @@ class SchoolCalendar(CouncilEntity[SchoolHolidaysCoordinator], CalendarEntity):
 class SchoolHolidaysCalendar(SchoolCalendar):
     """School holidays, as whole breaks."""
 
-    _attr_name = "School holidays"
+    _attr_translation_key = "school_holidays"
 
     def _entries(self) -> list[SchoolHolidayEvent]:
         return self.coordinator.data.holidays if self.coordinator.data else []
@@ -105,7 +108,7 @@ class SchoolHolidaysCalendar(SchoolCalendar):
 class InServiceDaysCalendar(SchoolCalendar):
     """Days when the schools are open to staff only."""
 
-    _attr_name = "In-service days"
+    _attr_translation_key = "in_service_days"
 
     def _entries(self) -> list[SchoolHolidayEvent]:
         return self.coordinator.data.in_service_days if self.coordinator.data else []
@@ -114,7 +117,7 @@ class InServiceDaysCalendar(SchoolCalendar):
 class RoadClosuresCalendar(CouncilEntity[RoadClosuresCoordinator], CalendarEntity):
     """Emergency and scheduled road closures."""
 
-    _attr_name = "Road closures"
+    _attr_translation_key = "road_closures"
     _attr_device_info = ROADS
 
     def _closures(self) -> list[RoadClosure]:

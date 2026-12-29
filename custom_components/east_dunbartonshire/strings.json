@@ -3,9 +3,12 @@
         "step": {
             "address": {
                 "title": "Find your property",
-                "description": "Search by street, house name or postcode",
+                "description": "Your search is sent to the council's website.",
                 "data": {
                     "address": "Address"
+                },
+                "data_description": {
+                    "address": "Part of the address, such as the street, house name or postcode."
                 }
             },
             "select_uprn": {
@@ -15,16 +18,124 @@
                     "name": "Name"
                 },
                 "data_description": {
+                    "uprn": "The council's bin collection dates are for this property.",
                     "name": "Used for the device and its entity IDs. Avoid using your address, as these show up in screenshots and shared automations."
+                }
+            },
+            "select_new_uprn": {
+                "title": "Select your new property",
+                "description": "The device and its entities keep their names and history.",
+                "data": {
+                    "uprn": "Property"
+                },
+                "data_description": {
+                    "uprn": "The council's bin collection dates are for this property."
                 }
             }
         },
         "error": {
             "no_results": "No addresses found. Try a different search term.",
-            "cannot_connect": "Failed to connect to the East Dunbartonshire website. Please try again."
+            "cannot_connect": "Failed to connect to the East Dunbartonshire website. Please try again.",
+            "unknown": "The East Dunbartonshire website gave an answer that could not be read."
         },
         "abort": {
-            "already_configured": "This property is already configured."
+            "already_configured": "This property is already configured.",
+            "reconfigure_successful": "The property has been changed."
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "title": "Planning applications",
+                "data": {
+                    "radius": "Search radius"
+                },
+                "data_description": {
+                    "radius": "How far to look for planning applications around the home location set in Home Assistant."
+                }
+            }
+        }
+    },
+    "device": {
+        "schools": {
+            "name": "East Dunbartonshire Schools"
+        },
+        "roads": {
+            "name": "East Dunbartonshire Roads"
+        },
+        "air_quality": {
+            "name": "East Dunbartonshire Air Quality"
+        }
+    },
+    "entity": {
+        "binary_sensor": {
+            "bin_collection_today": {
+                "name": "Bin collection today"
+            },
+            "in_service_day_today": {
+                "name": "In-service day today"
+            },
+            "school_day_today": {
+                "name": "School day today"
+            },
+            "school_day_tomorrow": {
+                "name": "School day tomorrow"
+            },
+            "school_holiday_today": {
+                "name": "School holiday today"
+            }
+        },
+        "calendar": {
+            "bin_collections": {
+                "name": "Bin collections"
+            },
+            "in_service_days": {
+                "name": "In-service days"
+            },
+            "road_closures": {
+                "name": "Road closures"
+            },
+            "school_holidays": {
+                "name": "School holidays"
+            }
+        },
+        "sensor": {
+            "air_quality": {
+                "name": "{site}"
+            },
+            "blue_bin": {
+                "name": "Blue bin"
+            },
+            "brown_bin": {
+                "name": "Brown bin"
+            },
+            "food_caddy": {
+                "name": "Food caddy"
+            },
+            "green_bin": {
+                "name": "Green bin"
+            },
+            "grey_bin": {
+                "name": "Grey bin"
+            },
+            "gritting_action": {
+                "name": "Gritting action"
+            },
+            "nearby_planning_applications": {
+                "name": "Nearby planning applications",
+                "unit_of_measurement": "applications"
+            },
+            "next_school_break": {
+                "name": "Next school break"
+            },
+            "school_holiday_years": {
+                "name": "School holiday years available"
+            }
+        }
+    },
+    "exceptions": {
+        "update_failed": {
+            "message": "Error fetching {source}: {error}"
         }
     }
 }

@@ -1,0 +1,76 @@
+{
+    "entity": {
+        "binary_sensor": {
+            "bin_collection_today": {
+                "default": "mdi:trash-can-outline",
+                "state": {
+                    "on": "mdi:trash-can"
+                }
+            },
+            "in_service_day_today": {
+                "default": "mdi:human-male-board"
+            },
+            "school_day_today": {
+                "default": "mdi:school-outline",
+                "state": {
+                    "on": "mdi:school"
+                }
+            },
+            "school_day_tomorrow": {
+                "default": "mdi:school-outline",
+                "state": {
+                    "on": "mdi:school"
+                }
+            },
+            "school_holiday_today": {
+                "default": "mdi:beach"
+            }
+        },
+        "calendar": {
+            "bin_collections": {
+                "default": "mdi:trash-can"
+            },
+            "in_service_days": {
+                "default": "mdi:human-male-board"
+            },
+            "road_closures": {
+                "default": "mdi:road-variant"
+            },
+            "school_holidays": {
+                "default": "mdi:beach"
+            }
+        },
+        "sensor": {
+            "air_quality": {
+                "default": "mdi:air-filter"
+            },
+            "blue_bin": {
+                "default": "mdi:trash-can"
+            },
+            "brown_bin": {
+                "default": "mdi:trash-can"
+            },
+            "food_caddy": {
+                "default": "mdi:food-apple"
+            },
+            "green_bin": {
+                "default": "mdi:leaf"
+            },
+            "grey_bin": {
+                "default": "mdi:trash-can"
+            },
+            "gritting_action": {
+                "default": "mdi:snowflake-alert"
+            },
+            "nearby_planning_applications": {
+                "default": "mdi:home-city"
+            },
+            "next_school_break": {
+                "default": "mdi:calendar-star"
+            },
+            "school_holiday_years": {
+                "default": "mdi:calendar-check"
+            }
+        }
+    }
+}

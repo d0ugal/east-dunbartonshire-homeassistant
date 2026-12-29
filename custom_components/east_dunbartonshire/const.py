@@ -12,10 +12,14 @@ CONF_UPRN = "uprn"
 CONF_ADDRESS = "address"
 DEFAULT_NAME = "Home"
 
+CONF_RADIUS = "radius"
+DEFAULT_RADIUS_M = 500
+
+# The council's name for each type of bin, and the key of its translated name.
 BIN_TYPES = {
-    "food-caddy": "Food caddy",
-    "garden-bin": "Green bin",
-    "rubbish-bin": "Grey bin",
-    "plastic-bin": "Brown bin",
-    "recycling-bin": "Blue bin",
+    "food-caddy": "food_caddy",
+    "garden-bin": "green_bin",
+    "rubbish-bin": "grey_bin",
+    "plastic-bin": "brown_bin",
+    "recycling-bin": "blue_bin",
 }

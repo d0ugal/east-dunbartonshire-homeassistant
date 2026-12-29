@@ -4,19 +4,16 @@ from __future__ import annotations
 
 import contextlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from math import asin, cos, radians, sin, sqrt
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from aiohttp import ClientSession
-from homeassistant.core import HomeAssistant
 
+from .const import CONF_RADIUS, DEFAULT_RADIUS_M
 from .coordinator import SourceCoordinator
 from .grid import latlon_to_grid
-
-if TYPE_CHECKING:
-    from . import EastDunbartonshireConfigEntry
 
 _ARCGIS_QUERY = (
     "https://planning.eastdunbarton.gov.uk/server/rest/services/"
@@ -26,7 +23,6 @@ _ARCGIS_REFERER = (
     "https://planning.eastdunbarton.gov.uk/portal/apps/experiencebuilder/"
     "experience/?id=fa77980e1f55476ba379d5553f6f9376"
 )
-DEFAULT_RADIUS_M = 500
 _GRID_SQUARE_M = 1000
 _RECENT_DAYS = 90
 
@@ -49,8 +45,8 @@ class PlanningApplication:
 class PlanningData:
     """The applications near the home."""
 
-    applications: list[PlanningApplication] = field(default_factory=list)
-    search_radius_m: int = DEFAULT_RADIUS_M
+    applications: list[PlanningApplication]
+    search_radius_m: int
 
 
 class PlanningCoordinator(SourceCoordinator[PlanningData]):
@@ -59,20 +55,15 @@ class PlanningCoordinator(SourceCoordinator[PlanningData]):
     source = "planning applications"
     interval = timedelta(hours=4)
 
-    def __init__(self, hass: HomeAssistant, entry: EastDunbartonshireConfigEntry) -> None:
-        """Work out where to search."""
-        super().__init__(hass, entry)
-        self._latitude, self._longitude = hass.config.latitude, hass.config.longitude
-        self._easting, self._northing = latlon_to_grid(self._latitude, self._longitude)
-
     async def _fetch(self) -> PlanningData:
+        assert self.config_entry is not None
+        home = self.hass.config
         return await fetch_nearby(
             self.session,
-            self._easting,
-            self._northing,
-            self._latitude,
-            self._longitude,
-            DEFAULT_RADIUS_M,
+            *latlon_to_grid(home.latitude, home.longitude),
+            home.latitude,
+            home.longitude,
+            int(self.config_entry.options.get(CONF_RADIUS, DEFAULT_RADIUS_M)),
         )
 
 

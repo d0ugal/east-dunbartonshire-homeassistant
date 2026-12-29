@@ -4,25 +4,35 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import EastDunbartonshireConfigEntry
+from .air_quality import AIR_QUALITY_URL
+from .bins import BINS_URL
 from .const import DOMAIN
 from .coordinator import SourceCoordinator
+from .road_closures import ROAD_CLOSURES_URL
+from .school_holidays import SCHOOL_HOLIDAYS_PAGE_URL
 
 # These identifiers are stored by Home Assistant, so they cannot be tidied up.
 SCHOOLS = DeviceInfo(
     identifiers={(DOMAIN, "east_dunbartonshire_school_holidays")},
-    name="East Dunbartonshire Schools",
+    translation_key="schools",
+    entry_type=DeviceEntryType.SERVICE,
+    configuration_url=SCHOOL_HOLIDAYS_PAGE_URL,
 )
 ROADS = DeviceInfo(
     identifiers={(DOMAIN, "east_dunbartonshire_gritting")},
-    name="East Dunbartonshire Roads",
+    translation_key="roads",
+    entry_type=DeviceEntryType.SERVICE,
+    configuration_url=ROAD_CLOSURES_URL,
 )
 AIR_QUALITY = DeviceInfo(
     identifiers={(DOMAIN, "east_dunbartonshire_air_quality")},
-    name="East Dunbartonshire Air Quality",
+    translation_key="air_quality",
+    entry_type=DeviceEntryType.SERVICE,
+    configuration_url=AIR_QUALITY_URL,
 )
 
 
@@ -38,7 +48,10 @@ class PropertyEntity[CoordinatorT: SourceCoordinator[Any]](CoordinatorEntity[Coo
         super().__init__(coordinator)
         self._attr_unique_id = f"{entry.entry_id}_{key}"
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)}, name=entry.title
+            identifiers={(DOMAIN, entry.entry_id)},
+            name=entry.title,
+            entry_type=DeviceEntryType.SERVICE,
+            configuration_url=BINS_URL,
         )
 
 

@@ -15,6 +15,9 @@ from .bins import BinCollection, BinsCoordinator
 from .entity import SCHOOLS, CouncilEntity, PropertyEntity
 from .school_holidays import SchoolHolidaysCoordinator
 
+# The coordinators do the fetching.
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -41,8 +44,7 @@ async def async_setup_entry(
 class BinCollectionTodaySensor(PropertyEntity[BinsCoordinator], BinarySensorEntity):
     """On all day when at least one bin is due for collection."""
 
-    _attr_name = "Bin collection today"
-    _attr_icon = "mdi:trash-can"
+    _attr_translation_key = "bin_collection_today"
 
     def _known_collections(self) -> list[BinCollection]:
         """Collections from the last successful fetch that have not passed."""
@@ -78,7 +80,7 @@ class SchoolBinarySensor(CouncilEntity[SchoolHolidaysCoordinator], BinarySensorE
 class SchoolHolidayTodaySensor(SchoolBinarySensor):
     """On during a school holiday, including its weekends."""
 
-    _attr_name = "School holiday today"
+    _attr_translation_key = "school_holiday_today"
 
     @property
     def is_on(self) -> bool | None:
@@ -92,7 +94,7 @@ class SchoolHolidayTodaySensor(SchoolBinarySensor):
 class InServiceDayTodaySensor(SchoolBinarySensor):
     """On when the schools are open to staff only."""
 
-    _attr_name = "In-service day today"
+    _attr_translation_key = "in_service_day_today"
 
     @property
     def is_on(self) -> bool | None:
@@ -106,13 +108,11 @@ class InServiceDayTodaySensor(SchoolBinarySensor):
 class SchoolDaySensor(SchoolBinarySensor):
     """On when pupils are due in school: not a weekend, holiday or in-service day."""
 
-    _attr_icon = "mdi:school"
-
     def __init__(self, coordinator: SchoolHolidaysCoordinator, when: str, offset_days: int) -> None:
         """Set up the sensor for a day relative to today."""
         super().__init__(coordinator, f"school_day_{when}")
         self._offset = timedelta(days=offset_days)
-        self._attr_name = f"School day {when}"
+        self._attr_translation_key = f"school_day_{when}"
 
     @property
     def is_on(self) -> bool | None:
