@@ -5,6 +5,7 @@ A [Home Assistant](https://www.home-assistant.io/) custom integration for East D
 ## Features
 
 - **Bin collections** — sensors and calendar for upcoming bin collection dates, looked up by address
+- **School holidays** — calendars and sensors for school holidays and in-service days
 - **Planning applications** — nearby planning applications shown as map pins, filtered to applications modified in the last 90 days
 
 ## Installation
@@ -33,6 +34,7 @@ Once configured, the integration creates:
 - **Calendar** — shows upcoming bin collection events; works with the Home Assistant calendar card
 - **Sensors** — one per bin type (Food caddy, Green bin, Grey bin), showing the date of the next collection with a `days_until` attribute
 - **Bin collection today** — binary sensor that is on all day when a bin is due, with a `bins` attribute listing which ones. It keeps working from the last known dates if the council website is unavailable
+- **School holidays** — calendars for holidays and in-service days, with binary sensors for whether today is one. A holiday runs from the council's first listed day until pupils return, including weekends
 - **Geo location entities** — one per nearby planning application (within your configured search radius), shown as map pins; each entity includes `address`, `description`, `date_modified`, and `url` attributes
 
 ## Example automations

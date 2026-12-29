@@ -85,10 +85,10 @@ class SchoolHolidayTodaySensor(CoordinatorEntity[SchoolHolidaysCoordinator], Bin
     _attr_device_info = _SCHOOL_DEVICE
 
     @property
-    def is_on(self) -> bool:
-        if not self.coordinator.data:
-            return False
+    def is_on(self) -> bool | None:
         today = dt_util.now().date()
+        if not self.coordinator.data or not self.coordinator.data.covers(today):
+            return None
         return any(
             e.start <= today < e.end
             for e in self.coordinator.data.events
