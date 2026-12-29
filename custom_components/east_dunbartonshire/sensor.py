@@ -248,6 +248,8 @@ class AirQualitySensor(CoordinatorEntity[AirQualityCoordinator], SensorEntity):
     _attr_has_entity_name = True
     _attr_icon = "mdi:air-filter"
     _attr_state_class = SensorStateClass.MEASUREMENT
+    # The index has no physical unit, so this names the scale.
+    _attr_native_unit_of_measurement = "DAQI"
     _attr_attribution = ATTRIBUTION
     _attr_device_info = DeviceInfo(
         identifiers={(DOMAIN, "east_dunbartonshire_air_quality")},
