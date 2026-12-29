@@ -11,6 +11,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
+from .const import RETRY_INTERVAL, UPDATE_INTERVAL
+
 _LOGGER = logging.getLogger(__name__)
 
 SCHOOL_HOLIDAYS_PAGE_URL = (
@@ -45,15 +47,18 @@ class SchoolHolidaysCoordinator(DataUpdateCoordinator[SchoolHolidaysData]):
             hass,
             _LOGGER,
             name="east_dunbartonshire_school_holidays",
-            update_interval=timedelta(hours=24),
+            update_interval=UPDATE_INTERVAL,
         )
         self.session = async_get_clientsession(hass)
 
     async def _async_update_data(self) -> SchoolHolidaysData:
         try:
-            return await _fetch_school_holidays(self.session)
+            holidays = await _fetch_school_holidays(self.session)
         except Exception as err:
+            self.update_interval = RETRY_INTERVAL
             raise UpdateFailed(f"Error fetching school holidays: {err}") from err
+        self.update_interval = UPDATE_INTERVAL
+        return holidays
 
 
 async def _fetch_school_holidays(session) -> SchoolHolidaysData:
