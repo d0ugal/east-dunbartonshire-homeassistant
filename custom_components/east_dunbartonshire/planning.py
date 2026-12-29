@@ -14,6 +14,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .errors import describe_error
+from .grid import latlon_to_grid
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -25,8 +26,8 @@ _ARCGIS_REFERER = (
     "https://planning.eastdunbarton.gov.uk/portal/apps/experiencebuilder/"
     "experience/?id=fa77980e1f55476ba379d5553f6f9376"
 )
-_POSTCODES_IO_REVERSE = "https://api.postcodes.io/postcodes"
 DEFAULT_RADIUS_M = 500
+_GRID_SQUARE_M = 1000
 _RECENT_DAYS = 90
 
 
@@ -65,20 +66,13 @@ class PlanningCoordinator(DataUpdateCoordinator[PlanningData]):
         self._lat = lat
         self._lon = lon
         self._radius_m = radius_m
-        self._easting: int | None = None
-        self._northing: int | None = None
+        self._easting, self._northing = latlon_to_grid(lat, lon)
         self.session = async_get_clientsession(hass)
 
     async def _async_update_data(self) -> PlanningData:
         try:
-            if self._easting is None:
-                self._easting, self._northing = await _latlon_to_bng(
-                    self.session, self._lat, self._lon
-                )
-            easting: int = self._easting
-            northing: int = self._northing  # type: ignore[assignment]
             return await _fetch_nearby(
-                self.session, easting, northing, self._lat, self._lon, self._radius_m
+                self.session, self._easting, self._northing, self._lat, self._lon, self._radius_m
             )
         except Exception as err:
             raise UpdateFailed(
@@ -95,18 +89,18 @@ def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return r * 2 * asin(sqrt(a))
 
 
-async def _latlon_to_bng(session, lat: float, lon: float) -> tuple[int, int]:
-    """Convert WGS84 lat/lon to BNG easting/northing via postcodes.io nearest postcode."""
-    async with session.get(
-        _POSTCODES_IO_REVERSE, params={"lon": lon, "lat": lat, "limit": 1}
-    ) as resp:
-        resp.raise_for_status()
-        data = await resp.json()
-    results = data.get("result") or []
-    if not results:
-        raise ValueError(f"Could not convert ({lat}, {lon}) to BNG coordinates")
-    r = results[0]
-    return int(r["eastings"]), int(r["northings"])
+def _search_box(easting: int, northing: int, radius_m: int) -> dict[str, int]:
+    """Return the whole grid squares covering the search radius.
+
+    A box centred on the home would tell the planning server where it is.
+    Results are filtered to the exact radius locally.
+    """
+    return {
+        "xmin": (easting - radius_m) // _GRID_SQUARE_M * _GRID_SQUARE_M,
+        "ymin": (northing - radius_m) // _GRID_SQUARE_M * _GRID_SQUARE_M,
+        "xmax": -(-(easting + radius_m) // _GRID_SQUARE_M) * _GRID_SQUARE_M,
+        "ymax": -(-(northing + radius_m) // _GRID_SQUARE_M) * _GRID_SQUARE_M,
+    }
 
 
 async def _fetch_nearby(
@@ -117,12 +111,7 @@ async def _fetch_nearby(
     home_lon: float,
     radius_m: int,
 ) -> PlanningData:
-    bbox = {
-        "xmin": home_easting - radius_m,
-        "ymin": home_northing - radius_m,
-        "xmax": home_easting + radius_m,
-        "ymax": home_northing + radius_m,
-    }
+    bbox = _search_box(home_easting, home_northing, radius_m)
     cutoff_ms = int((datetime.now(UTC) - timedelta(days=_RECENT_DAYS)).timestamp() * 1000)
     params = {
         "f": "json",

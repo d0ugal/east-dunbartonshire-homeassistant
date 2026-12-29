@@ -25,7 +25,7 @@ class _RequestError(Exception):
             EastDunbartonshireCoordinator(None, SimpleNamespace(data={"uprn": "SECRET"})),
             f"{BASE}.coordinator._fetch_collections",
         ),
-        (PlanningCoordinator(None, 55.9, -4.2), f"{BASE}.planning._latlon_to_bng"),
+        (PlanningCoordinator(None, 55.9, -4.2), f"{BASE}.planning._fetch_nearby"),
     ],
     ids=["bins", "planning"],
 )
