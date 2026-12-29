@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.9.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.8.0...v0.9.0) (2026-12-29)
+
+
+### Features
+
+* add a blueprint for new planning applications ([4d358ec](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/4d358ec9b6e1ddb2d48653919f5c42fc2aac3523))
+* add an event for new planning applications ([71b6e25](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/71b6e257dd64a1633cefbed810871a7500547277))
+* change the property and planning search radius after setup ([c5b5e50](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/c5b5e503d60d9ff1e6d66ae4f9ea75233a6607cd))
+
+
+### Bug Fixes
+
+* **deps:** update dependency habluetooth to v10 ([#165](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/165)) ([50618d2](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/50618d2864869e7db785534704b4c112bc2528a3))
+* keep council-wide data updating when the first address is removed ([82a4964](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/82a4964a7f11c65a792591dbc4db9a934734ff37))
+* link to this repository from Home Assistant ([6b11834](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/6b11834514d7a3f503e22289330fd53c11ca1f65))
+* stop using a deprecated way to read planning dates ([b0b5f96](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/b0b5f966076a88a08dc708b7c0b77500e99f3f95))
+* use the icon size that Home Assistant expects ([67fb8e9](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/67fb8e969aa2bd398bad60d2dee967143f9a31ff))
+
+
+### Documentation
+
+* rewrite the README and track the integration quality scale ([41b3461](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/41b3461905c6b441e72b245f82c494d306cc4517))
+
 ## [0.8.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.7.0...v0.8.0) (2026-12-29)
 
 
