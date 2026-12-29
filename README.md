@@ -39,6 +39,14 @@ Once configured, the integration creates:
 - **Next school break** — date sensor with `name`, `days_until` and `pupils_return` attributes
 - **Geo location entities** — one per nearby planning application (within your configured search radius), shown as map pins; each entity includes `address`, `description`, `date_modified`, and `url` attributes
 
+## Privacy
+
+Your details stay in Home Assistant, apart from what each council service needs:
+
+- **Bin collections** — the council website receives your address search during setup, then your property's reference number (UPRN) with each daily fetch
+- **Planning applications** — the council's planning server receives the 1 km grid squares around your home, not its exact location. Distances are worked out in Home Assistant
+- **School holidays** — nothing about you is sent
+
 ## Example automations
 
 ### Bin day Live Activity
