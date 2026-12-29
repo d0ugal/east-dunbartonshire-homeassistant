@@ -1,0 +1,102 @@
+# serializer version: 1
+# name: test_reports_each_source_without_personal_details[False]
+  dict({
+    'air_quality': dict({
+      'last_error': 'Error fetching air quality: ClientResponseError (HTTP 500)',
+      'last_update_success': False,
+      'sites': list([
+      ]),
+      'update_interval': '1:00:00',
+    }),
+    'bins': dict({
+      'last_error': None,
+      'last_update_success': True,
+      'types': list([
+        'food-caddy',
+        'garden-bin',
+        'rubbish-bin',
+      ]),
+      'update_interval': '1 day, 0:00:00',
+    }),
+    'gritting': dict({
+      'has_report': False,
+      'last_error': 'Error fetching gritting report: ClientResponseError (HTTP 500)',
+      'last_update_success': False,
+      'update_interval': '1:00:00',
+    }),
+    'planning': dict({
+      'applications': 0,
+      'last_error': 'Error fetching planning applications: ClientResponseError (HTTP 500)',
+      'last_update_success': False,
+      'update_interval': '4:00:00',
+    }),
+    'road_closures': dict({
+      'closures': 0,
+      'last_error': 'Error fetching road closures: ClientResponseError (HTTP 500)',
+      'last_update_success': False,
+      'unreadable': 0,
+      'update_interval': '3:00:00',
+    }),
+    'school_holidays': dict({
+      'events': 0,
+      'last_error': 'Error fetching school holidays: ClientResponseError (HTTP 500)',
+      'last_update_success': False,
+      'update_interval': '1:00:00',
+      'years': list([
+      ]),
+    }),
+  })
+# ---
+# name: test_reports_each_source_without_personal_details[True]
+  dict({
+    'air_quality': dict({
+      'last_error': None,
+      'last_update_success': True,
+      'sites': list([
+        'EDB1',
+        'EDB2',
+        'EDB4',
+      ]),
+      'update_interval': '1:00:00',
+    }),
+    'bins': dict({
+      'last_error': None,
+      'last_update_success': True,
+      'types': list([
+        'food-caddy',
+        'garden-bin',
+        'rubbish-bin',
+      ]),
+      'update_interval': '1 day, 0:00:00',
+    }),
+    'gritting': dict({
+      'has_report': True,
+      'last_error': None,
+      'last_update_success': True,
+      'update_interval': '1:00:00',
+    }),
+    'planning': dict({
+      'applications': 2,
+      'last_error': None,
+      'last_update_success': True,
+      'update_interval': '4:00:00',
+    }),
+    'road_closures': dict({
+      'closures': 2,
+      'last_error': None,
+      'last_update_success': True,
+      'unreadable': 1,
+      'update_interval': '3:00:00',
+    }),
+    'school_holidays': dict({
+      'events': 7,
+      'last_error': None,
+      'last_update_success': True,
+      'update_interval': '1 day, 0:00:00',
+      'years': list([
+        '26-27',
+        '27-28',
+      ]),
+    }),
+  })
+# ---

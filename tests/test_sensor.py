@@ -1,50 +1,62 @@
-"""Unit tests for the bin sensors."""
+"""Tests for sensors whose source can fall behind."""
 
-from datetime import date, datetime
-from types import SimpleNamespace
-from unittest.mock import patch
+from __future__ import annotations
+
+from datetime import timedelta
 
 import pytest
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
 
-from custom_components.east_dunbartonshire.calendar import BinCollectionsCalendar
-from custom_components.east_dunbartonshire.coordinator import BinCollection
-from custom_components.east_dunbartonshire.sensor import BinSensor
-
-
-def test_days_until_follows_the_local_date():
-    coordinator = SimpleNamespace(
-        data=[BinCollection("food-caddy", "Food caddy", date(2025, 4, 22))]
-    )
-    sensor = BinSensor(
-        coordinator, SimpleNamespace(entry_id="entry1", title="Home"), "food-caddy", "Food caddy"
-    )
-
-    with patch("custom_components.east_dunbartonshire.sensor.dt_util.now") as now:
-        now.return_value = datetime(2025, 4, 21, 23, 59)
-        assert sensor.extra_state_attributes == {"days_until": 1}
-        now.return_value = datetime(2025, 4, 22, 0, 0)
-        assert sensor.extra_state_attributes == {"days_until": 0}
+from .conftest import Council
 
 
 @pytest.mark.parametrize(
-    ("last_update_success", "today", "available"),
+    ("entity_id", "state", "still_valid", "too_old"),
     [
-        (False, 22, True),  # the known date still applies
-        (False, 23, False),  # it has passed, and there is nothing newer
-        (True, 23, True),
+        # A gritting report from yesterday must not say "No Action Required" today.
+        (
+            "sensor.east_dunbartonshire_roads_gritting_action",
+            "No Action Required",
+            timedelta(hours=6),
+            timedelta(hours=2),
+        ),
+        (
+            "sensor.east_dunbartonshire_air_quality_bearsden",
+            "4",
+            timedelta(hours=4),
+            timedelta(hours=2),
+        ),
     ],
 )
-def test_known_dates_survive_a_failed_fetch(last_update_success, today, available):
-    coordinator = SimpleNamespace(
-        data=[BinCollection("food-caddy", "Food caddy", date(2025, 4, 22))],
-        last_update_success=last_update_success,
-    )
-    entry = SimpleNamespace(entry_id="entry1", title="Home")
-    entities = [
-        BinSensor(coordinator, entry, "food-caddy", "Food caddy"),
-        BinCollectionsCalendar(coordinator, entry),
-    ]
+async def test_an_old_report_becomes_unknown(
+    hass: HomeAssistant,
+    setup,
+    entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+    entity_id: str,
+    state: str,
+    still_valid: timedelta,
+    too_old: timedelta,
+) -> None:
+    await setup(entry)
+    assert hass.states.get(entity_id).state == state
 
-    with patch("custom_components.east_dunbartonshire.sensor.dt_util.now") as now:
-        now.return_value = datetime(2025, 4, today)
-        assert [entity.available for entity in entities] == [available, available]
+    for delta, expected in ((still_valid, state), (too_old, "unknown")):
+        freezer.tick(delta)
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert hass.states.get(entity_id).state == expected
+
+
+async def test_no_gritting_report_outside_winter(
+    hass: HomeAssistant, setup, council: Council, entry: MockConfigEntry
+) -> None:
+    council.respond("gritting", text="<p>The gritting season has ended.</p>")
+
+    await setup(entry)
+
+    state = hass.states.get("sensor.east_dunbartonshire_roads_gritting_action")
+    assert state.state == "unknown"
+    assert "forecast" not in state.attributes

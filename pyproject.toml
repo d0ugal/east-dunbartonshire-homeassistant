@@ -1,11 +1,16 @@
 [project]
 name = "east-dunbartonshire-homeassistant"
 version = "0.8.0"
+requires-python = ">=3.14.2"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest"]
-integration = ["pytest", "pytest-asyncio", "aiohttp"]
+# Includes the matching version of Home Assistant, which the tests run in.
+dev = [
+    "pytest-homeassistant-custom-component",
+    # Its fixtures patch Home Assistant's version, which it does not pin.
+    "habluetooth<8",
+]
 
 [tool.ruff]
 target-version = "py312"
@@ -26,8 +31,8 @@ known-first-party = ["custom_components.east_dunbartonshire"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 asyncio_mode = "auto"
-markers = ["integration: requires live network access to council websites (scheduled CI only)"]
 
 [tool.pyright]
 pythonVersion = "3.12"
@@ -37,3 +42,11 @@ reportMissingImports = "warning"
 reportMissingModuleSource = "none"
 reportGeneralTypeIssues = "none"
 reportCallIssue = "none"
+
+[tool.coverage.run]
+branch = true
+source = ["custom_components/east_dunbartonshire"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

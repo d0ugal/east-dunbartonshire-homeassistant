@@ -1,20 +1,14 @@
-"""Integration tests: real HTTP requests against live council websites.
+"""Real requests to the council's website, run daily by CI.
 
-Each test performs the full property-search → collection-fetch flow for one
-council using a known residential postcode/address. Failures here mean the
-council's website or API has changed and the integration needs updating.
+A failure here means the website has changed and the integration needs updating.
 
-Run with: uv run --extra integration pytest tests/integration/ -v
+Run with: make test-live
 """
-
-import pytest
 
 from custom_components.east_dunbartonshire.coordinator import (
     _fetch_collections,
     fetch_uprns,
 )
-
-pytestmark = pytest.mark.integration
 
 
 async def test_east_dunbartonshire(session):
