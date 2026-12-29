@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.9.0...v0.10.0) (2026-12-29)
+
+
+### Features
+
+* remind people to buy a garden waste permit ([feb1539](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/feb1539ca57ebb0c716bb7b8acc637897eb25372))
+
 ## [0.9.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.8.0...v0.9.0) (2026-12-29)
 
 
