@@ -1,0 +1,43 @@
+blueprint:
+  name: "East Dunbartonshire: school day routine"
+  description: >-
+    Runs your actions at a set time, only on days when pupils are due in school.
+    It skips weekends, holidays and in-service days, but does not know about
+    unplanned closures.
+  domain: automation
+  source_url: https://github.com/d0ugal/east-dunbartonshire-homeassistant/blob/main/blueprints/automation/east_dunbartonshire/school_day.yaml
+  homeassistant:
+    min_version: 2024.10.0
+  input:
+    school_day_sensor:
+      name: School day
+      description: >-
+        Use "School day today" for a morning routine, or "School day tomorrow"
+        for one the evening before.
+      selector:
+        entity:
+          filter:
+            - integration: east_dunbartonshire
+              domain: binary_sensor
+    run_at:
+      name: Time
+      default: "07:00:00"
+      selector:
+        time:
+    routine:
+      name: Actions
+      selector:
+        action:
+
+mode: single
+
+triggers:
+  - trigger: time
+    at: !input run_at
+
+conditions:
+  - condition: state
+    entity_id: !input school_day_sensor
+    state: "on"
+
+actions: !input routine

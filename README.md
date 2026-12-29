@@ -59,6 +59,14 @@ Properties added before names were introduced use the full address in their devi
 
 Open the integration under **Settings > Devices & Services** and choose **Download diagnostics** from its menu. The integration's own section leaves out your address, property reference, location, bin dates and nearby applications. Home Assistant adds general details about your system, so check the file before posting it.
 
+## Blueprints
+
+Ready-made automations, set up from the Home Assistant UI without writing YAML:
+
+- **Bin day Live Activity** — shows today's bins on your phone until midday ([import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fd0ugal%2Feast-dunbartonshire-homeassistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feast_dunbartonshire%2Fbin_day.yaml))
+- **School day routine** — runs your actions at a set time on school days only ([import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fd0ugal%2Feast-dunbartonshire-homeassistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feast_dunbartonshire%2Fschool_day.yaml))
+- **Gritting alert** — notifies you when the council plans to grit ([import](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fd0ugal%2Feast-dunbartonshire-homeassistant%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Feast_dunbartonshire%2Fgritting_planned.yaml))
+
 ## Example automations
 
 ### Bin day Live Activity
