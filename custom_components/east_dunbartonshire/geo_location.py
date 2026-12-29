@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.geo_location import GeolocationEvent
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform, UnitOfLength
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
@@ -37,10 +38,9 @@ async def async_setup_entry(
         # Remove applications no longer nearby, including any that went while Home
         # Assistant was not running. Removing only the entity would leave it behind
         # as unavailable; removing its registry entry removes both.
-        wanted = {_unique_id(entry, reference) for reference in nearby}
-        for item in er.async_entries_for_config_entry(registry, entry.entry_id):
-            if item.domain == Platform.GEO_LOCATION and item.unique_id not in wanted:
-                registry.async_remove(item.entity_id)
+        for reference, entity_id in registered_pins(hass, entry).items():
+            if reference not in nearby:
+                registry.async_remove(entity_id)
         for reference in pins.keys() - nearby.keys():
             del pins[reference]
 
@@ -60,8 +60,19 @@ async def async_setup_entry(
     _update()
 
 
-def _unique_id(entry: EastDunbartonshireConfigEntry, reference: str) -> str:
-    return f"{entry.entry_id}_geo_{reference}"
+def _unique_id_prefix(entry: ConfigEntry) -> str:
+    return f"{entry.entry_id}_geo_"
+
+
+@callback
+def registered_pins(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, str]:
+    """Return the entity ID of each application with a pin, including before a restart."""
+    prefix = _unique_id_prefix(entry)
+    return {
+        item.unique_id.removeprefix(prefix): item.entity_id
+        for item in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+        if item.domain == Platform.GEO_LOCATION
+    }
 
 
 class PlanningApplicationPin(GeolocationEvent):
@@ -76,7 +87,7 @@ class PlanningApplicationPin(GeolocationEvent):
         self, entry: EastDunbartonshireConfigEntry, application: PlanningApplication
     ) -> None:
         """Name the pin after the application's reference."""
-        self._attr_unique_id = _unique_id(entry, application.reference)
+        self._attr_unique_id = f"{_unique_id_prefix(entry)}{application.reference}"
         self._attr_name = application.reference
         self.async_set_application(application)
 

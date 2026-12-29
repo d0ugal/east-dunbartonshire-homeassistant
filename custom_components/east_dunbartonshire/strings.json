@@ -99,6 +99,18 @@
                 "name": "School holidays"
             }
         },
+        "event": {
+            "new_planning_application": {
+                "name": "New planning application",
+                "state_attributes": {
+                    "event_type": {
+                        "state": {
+                            "new_application": "New application"
+                        }
+                    }
+                }
+            }
+        },
         "sensor": {
             "air_quality": {
                 "name": "{site}"
