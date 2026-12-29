@@ -7,6 +7,7 @@ A [Home Assistant](https://www.home-assistant.io/) custom integration for East D
 - **Bin collections** — sensors and calendar for upcoming bin collection dates, looked up by address
 - **School holidays** — calendars and sensors for school holidays and in-service days
 - **Gritting** — the council's daily winter forecast and gritting action
+- **Air quality** — the current index at the council's four monitoring sites
 - **Planning applications** — nearby planning applications shown as map pins, filtered to applications modified in the last 90 days
 
 ## Installation
@@ -39,6 +40,7 @@ Once configured, the integration creates:
 - **School day today / tomorrow** — binary sensors that are on when pupils are due in school: not a weekend, holiday or in-service day. They do not know about unplanned closures, and read unknown beyond the dates the council has published
 - **Next school break** — date sensor with `name`, `days_until` and `pupils_return` attributes
 - **Gritting action** — the council's planned action in its own words, such as "No Action Required", with `action`, `forecast` and `reported` attributes. The council updates it by 3pm each day from October to April. It reads unknown if the latest report is out of date
+- **Air quality** — one sensor each for Bearsden, Bishopbriggs, Kirkintilloch and Milngavie, with the Daily Air Quality Index from 1 (best) to 10, and `band`, `measured` and `pollutants` attributes. Data from [Scottish Air Quality](https://www.scottishairquality.scot), © Crown copyright, under the [Open Government Licence](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)
 - **Geo location entities** — one per nearby planning application (within your configured search radius), shown as map pins; each entity includes `address`, `description`, `date_modified`, and `url` attributes
 
 ## Privacy
@@ -47,7 +49,7 @@ Your details stay in Home Assistant, apart from what each council service needs:
 
 - **Bin collections** — the council website receives your address search during setup, then your property's reference number (UPRN) with each daily fetch
 - **Planning applications** — the council's planning server receives the 1 km grid squares around your home, not its exact location. Distances are worked out in Home Assistant
-- **School holidays and gritting** — nothing about you is sent
+- **School holidays, gritting and air quality** — nothing about you is sent
 
 Properties added before names were introduced use the full address in their device name and entity IDs. To change this, rename the entry and the device under **Settings > Devices & Services**, and accept the offer to rename its entities. Automations and dashboards that use the old entity IDs need updating.
 

@@ -9,6 +9,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_change
 
+from .air_quality import AirQualityCoordinator
 from .const import DOMAIN
 from .coordinator import EastDunbartonshireCoordinator
 from .gritting import GrittingCoordinator
@@ -24,7 +25,7 @@ PLATFORMS: list[Platform] = [
 ]
 
 # Coordinators for council-wide data, used by every entry.
-_SHARED = {"gritting", "school_holidays"}
+_SHARED = {"air_quality", "gritting", "school_holidays"}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -44,9 +45,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await school_coordinator.async_refresh()
         domain_data["school_holidays"] = school_coordinator
 
-    # Gritting coordinator — shared across all entries.
+    # Shared across all entries, and fetched in the background below.
     if "gritting" not in domain_data:
         domain_data["gritting"] = GrittingCoordinator(hass)
+        domain_data["air_quality"] = AirQualityCoordinator(hass)
 
     # Planning coordinator — proximity is relative to the HA home location.
     planning_coordinator = PlanningCoordinator(hass, hass.config.latitude, hass.config.longitude)
@@ -60,9 +62,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_create_background_task(
         hass, planning_coordinator.async_refresh(), "east_dunbartonshire planning refresh"
     )
-    entry.async_create_background_task(
-        hass, domain_data["gritting"].async_refresh(), "east_dunbartonshire gritting refresh"
-    )
+    for source in ("gritting", "air_quality"):
+        entry.async_create_background_task(
+            hass, domain_data[source].async_refresh(), f"east_dunbartonshire {source} refresh"
+        )
 
     # Several states depend on today's date, but the coordinators only refresh
     # daily, at whatever time Home Assistant started. Recalculate at local
