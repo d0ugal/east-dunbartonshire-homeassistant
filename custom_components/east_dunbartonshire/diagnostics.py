@@ -23,6 +23,7 @@ async def async_get_config_entry_diagnostics(
     data = hass.data[DOMAIN]
     bins = data[entry.entry_id]
     school = data["school_holidays"]
+    gritting = data["gritting"]
     planning = data[f"{entry.entry_id}_planning"]
     return {
         "bins": _status(bins) | {"types": sorted(c.bin_class for c in bins.data or [])},
@@ -31,6 +32,7 @@ async def async_get_config_entry_diagnostics(
             "years": school.data.available_years if school.data else [],
             "events": len(school.data.events) if school.data else 0,
         },
+        "gritting": _status(gritting) | {"has_report": gritting.data is not None},
         "planning": _status(planning)
         | {"applications": len(planning.data.applications) if planning.data else 0},
     }

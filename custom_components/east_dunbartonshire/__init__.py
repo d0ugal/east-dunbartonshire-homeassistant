@@ -11,6 +11,7 @@ from homeassistant.helpers.event import async_track_time_change
 
 from .const import DOMAIN
 from .coordinator import EastDunbartonshireCoordinator
+from .gritting import GrittingCoordinator
 from .planning import PlanningCoordinator
 from .school_holidays import SchoolHolidaysCoordinator
 
@@ -20,6 +21,9 @@ PLATFORMS: list[Platform] = [
     Platform.GEO_LOCATION,
     Platform.SENSOR,
 ]
+
+# Coordinators for council-wide data, used by every entry.
+_SHARED = {"gritting", "school_holidays"}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -39,6 +43,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         await school_coordinator.async_refresh()
         domain_data["school_holidays"] = school_coordinator
 
+    # Gritting coordinator — shared across all entries.
+    if "gritting" not in domain_data:
+        domain_data["gritting"] = GrittingCoordinator(hass)
+
     # Planning coordinator — proximity is relative to the HA home location.
     planning_coordinator = PlanningCoordinator(hass, hass.config.latitude, hass.config.longitude)
     domain_data[f"{entry.entry_id}_planning"] = planning_coordinator
@@ -50,6 +58,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # entities are already listening, so they fill in when it completes.
     entry.async_create_background_task(
         hass, planning_coordinator.async_refresh(), "east_dunbartonshire planning refresh"
+    )
+    entry.async_create_background_task(
+        hass, domain_data["gritting"].async_refresh(), "east_dunbartonshire gritting refresh"
     )
 
     # Several states depend on today's date, but the coordinators only refresh
@@ -70,7 +81,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         domain_data.pop(entry.entry_id)
         domain_data.pop(f"{entry.entry_id}_planning", None)
         domain_data.pop(f"{entry.entry_id}_planning_geo", None)
-        # Remove shared coordinator only when the last entry is removed
-        if not any(k for k in domain_data if k not in ("school_holidays",)):
-            domain_data.pop("school_holidays", None)
+        # Remove shared coordinators only when the last entry is removed
+        if not domain_data.keys() - _SHARED:
+            domain_data.clear()
     return unload_ok
