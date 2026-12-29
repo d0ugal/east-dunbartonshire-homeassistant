@@ -32,7 +32,7 @@ Copy `custom_components/east_dunbartonshire` into your Home Assistant `custom_co
 Once configured, the integration creates:
 
 - **Calendar** — shows upcoming bin collection events; works with the Home Assistant calendar card
-- **Sensors** — one per bin type (Food caddy, Green bin, Grey bin), showing the date of the next collection with a `days_until` attribute
+- **Sensors** — one per bin type (Food caddy, Green bin, Grey bin), showing the date of the next collection with a `days_until` attribute. These and the calendar keep the last known dates if the council website is unavailable
 - **Bin collection today** — binary sensor that is on all day when a bin is due, with a `bins` attribute listing which ones. It keeps working from the last known dates if the council website is unavailable
 - **School holidays** — calendars for holidays and in-service days, with binary sensors for whether today is one. A holiday runs from the council's first listed day until pupils return, including weekends
 - **School day today / tomorrow** — binary sensors that are on when pupils are due in school: not a weekend, holiday or in-service day. They do not know about unplanned closures, and read unknown beyond the dates the council has published
