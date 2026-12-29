@@ -3,64 +3,46 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from typing import Any
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN
-from .coordinator import BinCollection, EastDunbartonshireCoordinator
+from . import EastDunbartonshireConfigEntry
+from .bins import BinCollection, BinsCoordinator
+from .entity import SCHOOLS, CouncilEntity, PropertyEntity
 from .school_holidays import SchoolHolidaysCoordinator
-from .shared import add_shared_entities
-
-_SCHOOL_DEVICE = DeviceInfo(
-    identifiers={(DOMAIN, "east_dunbartonshire_school_holidays")},
-    name="East Dunbartonshire Schools",
-)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: EastDunbartonshireConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    data = hass.data[DOMAIN]
-    async_add_entities([BinCollectionTodaySensor(data[entry.entry_id], entry)])
-    sc: SchoolHolidaysCoordinator = data["school_holidays"]
-    add_shared_entities(
-        hass,
-        entry,
+    """Add the binary sensors."""
+    data = entry.runtime_data
+    async_add_entities([BinCollectionTodaySensor(data.bins, entry, "bin_collection_today")])
+    schools = data.council.school_holidays
+    data.council.async_add_entities(
+        entry.entry_id,
         lambda: async_add_entities(
             [
-                SchoolHolidayTodaySensor(sc),
-                InServiceDayTodaySensor(sc),
-                SchoolDaySensor(sc, "today", 0),
-                SchoolDaySensor(sc, "tomorrow", 1),
+                SchoolHolidayTodaySensor(schools, "school_holiday_today"),
+                InServiceDayTodaySensor(schools, "in_service_day_today"),
+                SchoolDaySensor(schools, "today", 0),
+                SchoolDaySensor(schools, "tomorrow", 1),
             ]
         ),
     )
 
 
-class BinCollectionTodaySensor(
-    CoordinatorEntity[EastDunbartonshireCoordinator], BinarySensorEntity
-):
+class BinCollectionTodaySensor(PropertyEntity[BinsCoordinator], BinarySensorEntity):
     """On all day when at least one bin is due for collection."""
 
-    _attr_has_entity_name = True
     _attr_name = "Bin collection today"
     _attr_icon = "mdi:trash-can"
-
-    def __init__(self, coordinator: EastDunbartonshireCoordinator, entry: ConfigEntry) -> None:
-        super().__init__(coordinator)
-        self._attr_unique_id = f"{entry.entry_id}_bin_collection_today"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-        )
 
     def _known_collections(self) -> list[BinCollection]:
         """Collections from the last successful fetch that have not passed."""
@@ -74,10 +56,12 @@ class BinCollectionTodaySensor(
 
     @property
     def is_on(self) -> bool:
+        """Return whether any bin is due."""
         return bool(self._bins_today())
 
     @property
-    def extra_state_attributes(self) -> dict:
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return which bins are due."""
         return {"bins": self._bins_today()}
 
     def _bins_today(self) -> list[str]:
@@ -85,55 +69,54 @@ class BinCollectionTodaySensor(
         return [c.name for c in self._known_collections() if c.next_date == today]
 
 
-class SchoolHolidayTodaySensor(CoordinatorEntity[SchoolHolidaysCoordinator], BinarySensorEntity):
-    _attr_has_entity_name = True
+class SchoolBinarySensor(CouncilEntity[SchoolHolidaysCoordinator], BinarySensorEntity):
+    """Something about the school calendar, unknown beyond the published dates."""
+
+    _attr_device_info = SCHOOLS
+
+
+class SchoolHolidayTodaySensor(SchoolBinarySensor):
+    """On during a school holiday, including its weekends."""
+
     _attr_name = "School holiday today"
-    _attr_unique_id = "east_dunbartonshire_school_holiday_today"
-    _attr_device_info = _SCHOOL_DEVICE
 
     @property
     def is_on(self) -> bool | None:
+        """Return whether today is in a holiday."""
         today = dt_util.now().date()
         if not self.coordinator.data or not self.coordinator.data.covers(today):
             return None
-        return any(
-            e.start <= today < e.end
-            for e in self.coordinator.data.events
-            if not e.is_in_service_day
-        )
+        return any(e.includes(today) for e in self.coordinator.data.holidays)
 
 
-class InServiceDayTodaySensor(CoordinatorEntity[SchoolHolidaysCoordinator], BinarySensorEntity):
-    _attr_has_entity_name = True
+class InServiceDayTodaySensor(SchoolBinarySensor):
+    """On when the schools are open to staff only."""
+
     _attr_name = "In-service day today"
-    _attr_unique_id = "east_dunbartonshire_in_service_day_today"
-    _attr_device_info = _SCHOOL_DEVICE
-
-    @property
-    def is_on(self) -> bool:
-        if not self.coordinator.data:
-            return False
-        today = dt_util.now().date()
-        return any(
-            e.start <= today < e.end for e in self.coordinator.data.events if e.is_in_service_day
-        )
-
-
-class SchoolDaySensor(CoordinatorEntity[SchoolHolidaysCoordinator], BinarySensorEntity):
-    """On when pupils are due in school: not a weekend, holiday or in-service day."""
-
-    _attr_has_entity_name = True
-    _attr_icon = "mdi:school"
-    _attr_device_info = _SCHOOL_DEVICE
-
-    def __init__(self, coordinator: SchoolHolidaysCoordinator, when: str, offset_days: int) -> None:
-        super().__init__(coordinator)
-        self._offset = timedelta(days=offset_days)
-        self._attr_name = f"School day {when}"
-        self._attr_unique_id = f"east_dunbartonshire_school_day_{when}"
 
     @property
     def is_on(self) -> bool | None:
+        """Return whether today is an in-service day."""
+        today = dt_util.now().date()
+        if not self.coordinator.data or not self.coordinator.data.covers(today):
+            return None
+        return any(e.includes(today) for e in self.coordinator.data.in_service_days)
+
+
+class SchoolDaySensor(SchoolBinarySensor):
+    """On when pupils are due in school: not a weekend, holiday or in-service day."""
+
+    _attr_icon = "mdi:school"
+
+    def __init__(self, coordinator: SchoolHolidaysCoordinator, when: str, offset_days: int) -> None:
+        """Set up the sensor for a day relative to today."""
+        super().__init__(coordinator, f"school_day_{when}")
+        self._offset = timedelta(days=offset_days)
+        self._attr_name = f"School day {when}"
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return whether pupils are due in school."""
         if not self.coordinator.data:
             return None
         return self.coordinator.data.is_school_day(dt_util.now().date() + self._offset)

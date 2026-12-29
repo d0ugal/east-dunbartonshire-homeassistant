@@ -6,7 +6,7 @@ import json
 import pytest
 
 from custom_components.east_dunbartonshire.grid import latlon_to_grid
-from custom_components.east_dunbartonshire.planning import _fetch_nearby
+from custom_components.east_dunbartonshire.planning import fetch_nearby
 
 
 # Public landmarks, with grid references from the postcode directory.
@@ -47,7 +47,7 @@ class _Session:
 
 def _search(easting, northing):
     session = _Session()
-    data = asyncio.run(_fetch_nearby(session, easting, northing, 55.952059, -3.174591, 500))
+    data = asyncio.run(fetch_nearby(session, easting, northing, 55.952059, -3.174591, 500))
     return json.loads(session.params["geometry"]), data
 
 

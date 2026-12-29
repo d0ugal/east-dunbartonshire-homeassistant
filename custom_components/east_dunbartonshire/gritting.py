@@ -3,19 +3,13 @@
 from __future__ import annotations
 
 import html
-import logging
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .errors import describe_error
-
-_LOGGER = logging.getLogger(__name__)
+from .coordinator import SourceCoordinator
 
 GRITTING_URL = (
     "https://www.eastdunbarton.gov.uk/services/a-z-of-services/roads-pavements-transport/gritting/"
@@ -33,35 +27,29 @@ _REPORT = re.compile(
 )
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class GrittingReport:
+    """The council's plan for the next 24 hours."""
+
     reported: datetime
     forecast: str
     action: str
 
     def is_current(self) -> bool:
+        """Return whether the report is recent enough to act on."""
         return dt_util.now() < self.reported + _VALID_FOR
 
 
-class GrittingCoordinator(DataUpdateCoordinator[GrittingReport | None]):
+class GrittingCoordinator(SourceCoordinator[GrittingReport | None]):
     """Fetches the report. The data is None outside the winter season."""
 
-    def __init__(self, hass: HomeAssistant) -> None:
-        super().__init__(
-            hass,
-            _LOGGER,
-            name="east_dunbartonshire_gritting",
-            update_interval=timedelta(hours=1),
-        )
-        self.session = async_get_clientsession(hass)
+    source = "gritting report"
+    interval = timedelta(hours=1)
 
-    async def _async_update_data(self) -> GrittingReport | None:
-        try:
-            async with self.session.get(GRITTING_URL) as resp:
-                resp.raise_for_status()
-                return parse_report(await resp.text())
-        except Exception as err:
-            raise UpdateFailed(f"Error fetching gritting report: {describe_error(err)}") from None
+    async def _fetch(self) -> GrittingReport | None:
+        async with self.session.get(GRITTING_URL) as resp:
+            resp.raise_for_status()
+            return parse_report(await resp.text())
 
 
 def parse_report(page: str) -> GrittingReport | None:

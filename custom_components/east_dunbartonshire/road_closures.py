@@ -3,19 +3,14 @@
 from __future__ import annotations
 
 import html
-import logging
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .errors import describe_error
-
-_LOGGER = logging.getLogger(__name__)
+from .coordinator import SourceCoordinator
 
 ROAD_CLOSURES_URL = (
     "https://www.eastdunbarton.gov.uk/services/a-z-of-services/"
@@ -40,8 +35,10 @@ _NIGHTLY = re.compile(
 )
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class RoadClosure:
+    """One continuous period that a road is closed for."""
+
     title: str
     start: datetime
     end: datetime
@@ -49,33 +46,29 @@ class RoadClosure:
     description: str
 
 
-@dataclass
+@dataclass(slots=True)
 class RoadClosures:
+    """Every closure on the council's page, sorted by start."""
+
     closures: list[RoadClosure] = field(default_factory=list)
     # How many listed closures had dates that could not be read.
     unreadable: int = 0
 
 
-class RoadClosuresCoordinator(DataUpdateCoordinator[RoadClosures]):
-    def __init__(self, hass: HomeAssistant) -> None:
-        super().__init__(
-            hass,
-            _LOGGER,
-            name="east_dunbartonshire_road_closures",
-            update_interval=timedelta(hours=3),
-        )
-        self.session = async_get_clientsession(hass)
+class RoadClosuresCoordinator(SourceCoordinator[RoadClosures]):
+    """Fetches every closure on the council's page."""
 
-    async def _async_update_data(self) -> RoadClosures:
-        try:
-            async with self.session.get(ROAD_CLOSURES_URL) as resp:
-                resp.raise_for_status()
-                return parse_closures(await resp.text(), dt_util.now().date())
-        except Exception as err:
-            raise UpdateFailed(f"Error fetching road closures: {describe_error(err)}") from None
+    source = "road closures"
+    interval = timedelta(hours=3)
+
+    async def _fetch(self) -> RoadClosures:
+        async with self.session.get(ROAD_CLOSURES_URL) as resp:
+            resp.raise_for_status()
+            return parse_closures(await resp.text(), dt_util.now().date())
 
 
 def parse_closures(page: str, today: date) -> RoadClosures:
+    """Read the closures, working out dates near today."""
     result = RoadClosures()
     sections = [
         section
@@ -115,7 +108,7 @@ def _text(markup: str) -> str:
 
 def _details(body: str) -> dict[str, str]:
     """Return the labelled details, such as "<strong>Duration:</strong> from 6am"."""
-    details = {}
+    details: dict[str, str] = {}
     for label, value in re.findall(
         r"<strong>([^<]*?):?\s*</strong>(.*?)(?=<strong>|</ul>|$)", body, re.DOTALL
     ):
@@ -145,16 +138,16 @@ def _periods(duration: str, today: date) -> list[tuple[datetime, datetime]]:
     return _valid(periods)
 
 
-def _valid(periods) -> list[tuple[datetime, datetime]]:
+def _valid(periods: Iterable[tuple[datetime, datetime]]) -> list[tuple[datetime, datetime]]:
     return [(start, end) for start, end in periods if start < end]
 
 
-def _date_range(first: list, last: list, today: date) -> tuple[date, date]:
+def _date_range(first: list[str], last: list[str], today: date) -> tuple[date, date]:
     end = _resolve(last, today)
     return _resolve(first, end), end
 
 
-def _resolve(parts: list, near: date) -> date:
+def _resolve(parts: list[str], near: date) -> date:
     """Return the date, using the weekday to fill in or correct the year.
 
     The council sometimes leaves the year out, or gets it wrong around New Year.

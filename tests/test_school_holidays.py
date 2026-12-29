@@ -83,7 +83,7 @@ def test_in_service_days_are_kept():
 )
 def test_school_holiday_today(day, holiday):
     sensor = SchoolHolidayTodaySensor(
-        SimpleNamespace(data=SchoolHolidaysData(events=EVENTS, available_years=["26-27"]))
+        SimpleNamespace(data=SchoolHolidaysData(events=EVENTS, available_years=["26-27"])), "today"
     )
     with patch("custom_components.east_dunbartonshire.binary_sensor.dt_util.now") as now:
         now.return_value = day
@@ -111,7 +111,7 @@ def test_school_day(day, today, tomorrow):
 
 def test_next_school_break():
     sensor = NextSchoolBreakSensor(
-        SimpleNamespace(data=SchoolHolidaysData(events=EVENTS, available_years=[]))
+        SimpleNamespace(data=SchoolHolidaysData(events=EVENTS, available_years=[])), "next"
     )
     with patch("custom_components.east_dunbartonshire.sensor.dt_util.now") as now:
         now.return_value = datetime(2027, 2, 5)

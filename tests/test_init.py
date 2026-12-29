@@ -220,3 +220,36 @@ async def test_failures_do_not_log_personal_details(
     assert "planning applications: ConnectionError" in ours
     for private in ("1000000001", "55.952059", "Private Road"):
         assert private not in ours
+
+
+async def test_council_wide_sources_keep_updating_without_the_first_address(
+    hass: HomeAssistant,
+    setup,
+    council: Council,
+    entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    await setup(entry)
+    await setup(MockConfigEntry(domain=entry.domain, unique_id="2", data={"uprn": "2"}))
+    await hass.config_entries.async_remove(entry.entry_id)
+    council.restore("gritting")  # forget the requests so far
+
+    await _tick(hass, freezer, timedelta(hours=1, minutes=1))
+
+    assert len(council.requests("gritting")) == 1
+
+
+async def test_nothing_is_fetched_after_the_last_address_is_unloaded(
+    hass: HomeAssistant,
+    setup,
+    council: Council,
+    entry: MockConfigEntry,
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    await setup(entry)
+    await hass.config_entries.async_unload(entry.entry_id)
+    council.restore("gritting")
+
+    await _tick(hass, freezer, timedelta(hours=25))
+
+    assert not any(council.requests(source) for source in ("bins", *OPTIONAL))

@@ -15,8 +15,8 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 from syrupy.assertion import SnapshotAssertion
 
 from custom_components.east_dunbartonshire.air_quality import AIR_QUALITY_URL
+from custom_components.east_dunbartonshire.bins import BINS_URL
 from custom_components.east_dunbartonshire.const import DOMAIN
-from custom_components.east_dunbartonshire.coordinator import EAST_DUNBARTONSHIRE_URL
 from custom_components.east_dunbartonshire.gritting import GRITTING_URL
 from custom_components.east_dunbartonshire.planning import _ARCGIS_QUERY as PLANNING_URL
 from custom_components.east_dunbartonshire.road_closures import ROAD_CLOSURES_URL
@@ -32,7 +32,7 @@ LATITUDE, LONGITUDE = 55.952059, -3.174591
 
 _MEDIA = "https://www.eastdunbarton.gov.uk/media"
 RESPONSES = {
-    "bins": (EAST_DUNBARTONSHIRE_URL, "bins.html"),
+    "bins": (BINS_URL, "bins.html"),
     "school_holidays": (SCHOOL_HOLIDAYS_PAGE_URL, "school_holidays.html"),
     "school_holidays_26": (
         f"{_MEDIA}/abc123/school-holidays-26-27.ics",
