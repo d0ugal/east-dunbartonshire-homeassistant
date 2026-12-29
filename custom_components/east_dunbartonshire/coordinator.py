@@ -5,14 +5,14 @@ from __future__ import annotations
 import logging
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import CONF_UPRN, DOMAIN
+from .const import CONF_UPRN, DOMAIN, RETRY_INTERVAL, UPDATE_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -36,7 +36,7 @@ class EastDunbartonshireCoordinator(DataUpdateCoordinator[list[BinCollection]]):
             hass,
             _LOGGER,
             name=DOMAIN,
-            update_interval=timedelta(hours=24),
+            update_interval=UPDATE_INTERVAL,
         )
         self._entry = entry
         self.session = async_get_clientsession(hass)
@@ -44,9 +44,12 @@ class EastDunbartonshireCoordinator(DataUpdateCoordinator[list[BinCollection]]):
     async def _async_update_data(self) -> list[BinCollection]:
         uprn = self._entry.data[CONF_UPRN]
         try:
-            return await _fetch_collections(self.session, uprn)
+            collections = await _fetch_collections(self.session, uprn)
         except Exception as err:
+            self.update_interval = RETRY_INTERVAL
             raise UpdateFailed(f"Error fetching bin collections: {err}") from err
+        self.update_interval = UPDATE_INTERVAL
+        return collections
 
 
 async def _fetch_collections(session, uprn: str) -> list[BinCollection]:
