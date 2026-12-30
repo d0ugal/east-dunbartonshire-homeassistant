@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.common import (
     async_fire_time_changed,
 )
 
-from .conftest import Council, planning_response
+from .conftest import A, B, C, Council, D, planning_response
 
 ENTITY = "event.home_new_planning_application"
 
@@ -39,31 +39,37 @@ async def test_each_new_application_is_announced_once(
 
     async def update(**response) -> None:
         council.respond("planning", **response)
-        freezer.tick(timedelta(hours=4, minutes=1))
+        freezer.tick(timedelta(hours=12, minutes=1))
         async_fire_time_changed(hass)
         await hass.async_block_till_done(wait_background_tasks=True)
 
     # Everything is new the first time, so none of it is news.
-    council.respond("planning", text=planning_response("A"))
+    council.respond("planning", text=planning_response(A))
     await setup(entry)
     assert announced() == []
 
-    await update(text=planning_response("A", "B", "C"))
-    assert announced() == ["B", "C"]
+    await update(text=planning_response(A, B, C))
+    assert announced() == [B, C]
     state = hass.states.get(ENTITY)
     assert state.attributes["address"] == "1 Example Street, Edinburgh"
     assert state.attributes["event_type"] == "new_application"
 
     await update(exc=TimeoutError())
-    await update(text=planning_response("A", "B", "C"))
+    await update(text=planning_response(A, B, C))
+    assert announced() == []
+
+    # Nor when it leaves the list, or comes back.
+    await update(text=planning_response("TP/ED/26/2000"))
+    assert announced() == ["TP/ED/26/2000"]
+    await update(text=planning_response(A, B, C))
     assert announced() == []
 
     # One that appears while Home Assistant is not running is announced afterwards.
     await hass.config_entries.async_unload(entry.entry_id)
-    council.respond("planning", text=planning_response("A", "B", "C", "D"))
+    council.respond("planning", text=planning_response(A, B, C, D))
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert announced() == ["D"]
+    assert announced() == [D]
 
 
 async def test_older_applications_from_a_wider_search_are_not_news(

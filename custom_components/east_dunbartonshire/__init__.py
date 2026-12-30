@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_change
 
 from .bins import BinsCoordinator
-from .planning import PlanningCoordinator
+from .planning import PlanningCoordinator, planning_store
 from .shared import Council
 
 PLATFORMS: list[Platform] = [
@@ -70,3 +70,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: EastDunbartonshireConfi
     if unloaded := await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         await entry.runtime_data.council.async_release(entry.entry_id)
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: EastDunbartonshireConfigEntry) -> None:
+    """Forget the planning applications seen for one address."""
+    await planning_store(hass, entry.entry_id).async_remove()

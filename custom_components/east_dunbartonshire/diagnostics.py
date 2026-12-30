@@ -34,7 +34,10 @@ async def async_get_config_entry_diagnostics(
         "air_quality": _status(council.air_quality)
         | {"sites": sorted(council.air_quality.data or {})},
         "planning": _status(planning)
-        | {"applications": len(planning.data.applications) if planning.data else 0},
+        | {
+            "applications": len(planning.data.applications) if planning.data else 0,
+            "unreadable": planning.data.unreadable if planning.data else 0,
+        },
     }
 
 

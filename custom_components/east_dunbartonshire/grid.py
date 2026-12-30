@@ -1,4 +1,4 @@
-"""Convert WGS84 coordinates to the British National Grid."""
+"""Convert between WGS84 coordinates and the British National Grid."""
 
 from __future__ import annotations
 
@@ -13,10 +13,22 @@ _SCALE = 0.9996012717
 _ORIGIN_LAT, _ORIGIN_LON = radians(49), radians(-2)
 _FALSE_EASTING, _FALSE_NORTHING = 400000, -100000
 
+_METRES_PER_DEGREE = 111_320  # of latitude, roughly
+
 
 def latlon_to_grid(lat: float, lon: float) -> tuple[int, int]:
     """Return the easting and northing in metres, accurate to within about 10 m."""
     return _project(*_wgs84_to_osgb36(radians(lat), radians(lon)))
+
+
+def grid_to_latlon(easting: int, northing: int) -> tuple[float, float]:
+    """Return the latitude and longitude, by correcting an estimate until it matches."""
+    lat, lon = 56.0, -4.0
+    for _ in range(6):
+        e, n = latlon_to_grid(lat, lon)
+        lat += (northing - n) / _METRES_PER_DEGREE
+        lon += (easting - e) / (_METRES_PER_DEGREE * cos(radians(lat)))
+    return round(lat, 6), round(lon, 6)
 
 
 def _wgs84_to_osgb36(lat: float, lon: float) -> tuple[float, float]:

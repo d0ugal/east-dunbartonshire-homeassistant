@@ -12,7 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import EastDunbartonshireConfigEntry
-from .planning import PlanningApplication
+from .planning import PLANNING_URL, PlanningApplication
 
 # The coordinators do the fetching.
 PARALLEL_UPDATES = 0
@@ -100,8 +100,6 @@ class PlanningApplicationPin(GeolocationEvent):
         self._attr_extra_state_attributes: dict[str, Any] = {
             "address": application.address,
             "description": application.description,
-            "date_modified": (
-                application.date_modified.isoformat() if application.date_modified else None
-            ),
-            "url": application.url,
+            "validated": application.validated,
+            "url": PLANNING_URL,
         }

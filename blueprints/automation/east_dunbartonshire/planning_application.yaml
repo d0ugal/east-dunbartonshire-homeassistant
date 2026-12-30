@@ -2,7 +2,7 @@ blueprint:
   name: "East Dunbartonshire: new planning application"
   description: >-
     Notifies you when a planning application appears near your home. Tap the
-    notification to open it on the council's website.
+    notification to open the council's weekly list.
   domain: automation
   source_url: https://github.com/d0ugal/east-dunbartonshire-homeassistant/blob/main/blueprints/automation/east_dunbartonshire/planning_application.yaml
   homeassistant:

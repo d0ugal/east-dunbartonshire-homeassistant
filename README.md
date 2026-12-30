@@ -9,7 +9,7 @@ It is not made or endorsed by the council. It reads the council's public website
 - Get reminded which bin to put out, on the morning of the collection
 - Run a morning routine only on school days
 - Hear about gritting the evening before
-- Find out about a planning application near you when it is lodged
+- Find out about new planning applications near you each week
 
 [Blueprints](#blueprints) cover most of these without writing any YAML.
 
@@ -46,7 +46,7 @@ You can add more than one property. The council-wide entities, such as school ho
 | Food caddy, Green bin, Grey bin, Brown bin, Blue bin | Sensor | The next collection date, with a `days_until` attribute. Unknown if the council does not list that bin for your property |
 | Bin collection today | Binary sensor | On all day when a bin is due, with a `bins` attribute listing which |
 | Bin collections | Calendar | The next collection of each bin |
-| Nearby planning applications | Sensor | How many there are, with the ten most recent in an attribute |
+| Nearby planning applications | Sensor | How many were listed in the last 90 days, with the ten most recent in an attribute |
 | New planning application | Event | Fires once for each application that appears, with its `reference`, `address`, `description`, `distance_m` and `url` |
 | One for each application | Geolocation | A map pin, from the source `east_dunbartonshire_planning` |
 
@@ -108,7 +108,7 @@ automation:
 | Data | Checked |
 | --- | --- |
 | Bins and school holidays | Daily, or hourly after a failure |
-| Planning applications | Every 4 hours |
+| Planning applications | Twice a day, or hourly after a failure. The council publishes a new list each week |
 | Gritting and air quality | Hourly |
 
 Anything that depends on the date, such as "today" and `days_until`, changes at midnight without contacting the council.
@@ -120,14 +120,13 @@ If the council's website is down, the bin entities carry on with the dates they 
 - **Bins:** the council only publishes the next date for each bin, so the calendar does not look further ahead.
 - **Schools:** unplanned closures, such as for snow, are not included. Everything reads unknown beyond the dates the council has published.
 - **Gritting:** the council updates its report by 3pm each day from October to April. The sensor reads unknown when there is no current report. Do not rely on it for safety.
-- **Planning:** only applications changed in the last 90 days are shown. The council's planning server has not been working since July 2026, so these entities are unavailable for now. See [issue 172](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/172).
+- **Planning:** applications come from the council's [weekly list](https://www.eastdunbarton.gov.uk/services/a-z-of-services/planning-building-standards/weekly-planning-applications/), so they can appear up to a week or so after the council accepts them. Only the current list is available, so it takes 90 days to build up the full history. The links open the list, as it does not link to each application.
 
 ## Privacy
 
 Your details stay in Home Assistant, apart from what each service needs:
 
 - **Bins:** the council's website receives your address search during setup, then your property's reference number (UPRN) with each check.
-- **Planning applications:** the council's planning server receives the 1 km grid squares around your home, not its exact location. Distances are worked out in Home Assistant.
 - **Everything else:** nothing about you is sent.
 
 Properties added before version 0.5.0 use the full address in their device name and entity IDs. To change this, rename the entry and the device under **Settings > Devices & services**, and accept the offer to rename its entities. Automations and dashboards that use the old entity IDs need updating.
@@ -138,7 +137,6 @@ Properties added before version 0.5.0 use the full address in their device name 
 | --- | --- |
 | No addresses found | Search for less, such as only the street name |
 | A bin is unknown | Check it is listed for your property on the [council's website](https://www.eastdunbarton.gov.uk/services/a-z-of-services/bins-waste-and-recycling/bins-and-recycling/collections/) |
-| Planning entities are unavailable | The planning server is probably down. They come back by themselves |
 
 If that does not help, [open an issue](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues) and attach the diagnostics: open the integration under **Settings > Devices & services** and choose **Download diagnostics** from its menu. The integration's own section leaves out your address, property reference, location, bin dates and nearby applications. Home Assistant adds general details about your system, so check the file before posting it.
 

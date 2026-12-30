@@ -1,12 +1,15 @@
-"""Unit tests for the planning application search."""
+"""Tests for reading and remembering planning applications."""
 
-import asyncio
 import json
 
 import pytest
+from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.east_dunbartonshire.grid import latlon_to_grid
-from custom_components.east_dunbartonshire.planning import fetch_nearby
+from custom_components.east_dunbartonshire.grid import grid_to_latlon, latlon_to_grid
+from custom_components.east_dunbartonshire.planning import parse_list, planning_store
+
+from .conftest import A, Council, load, planning_response
 
 
 # Public landmarks, with grid references from the postcode directory.
@@ -18,48 +21,74 @@ from custom_components.east_dunbartonshire.planning import fetch_nearby
         (50.066019, -5.713697, (134340, 25043)),  # Land's End
     ],
 )
-def test_latlon_to_grid(lat, lon, expected):
+def test_grid_conversion(lat, lon, expected):
     assert latlon_to_grid(lat, lon) == pytest.approx(expected, abs=10)
+    assert grid_to_latlon(*latlon_to_grid(lat, lon)) == pytest.approx((lat, lon), abs=0.00002)
 
 
-class _Response:
-    async def __aenter__(self):
-        return self
+def test_reading_the_list() -> None:
+    applications, unreadable = parse_list(load("planning.html"))
 
-    async def __aexit__(self, *args):
-        return False
-
-    def raise_for_status(self):
-        pass
-
-    async def json(self):
-        def feature(keyval, lat):
-            return {"attributes": {"KEYVAL": keyval}, "centroid": {"x": -3.1746, "y": lat}}
-
-        return {"features": [feature("near", 55.9525), feature("far", 55.9621)]}
+    assert unreadable == 1
+    assert list(applications) == ["TP/ED/26/0001", "TP/ED/26/0002", "TP/ED/26/0003"]
+    assert applications["TP/ED/26/0001"] == {
+        "address": "1 Example Street, Edinburgh",
+        "description": "Single storey extension & raised terrace",
+        "validated": "2026-12-21",
+        "easting": 326755,
+        "northing": 673898,
+    }
+    assert applications["TP/ED/26/0002"]["validated"] == "2026-12-18"
 
 
-class _Session:
-    def get(self, url, params, headers):
-        self.params = params
-        return _Response()
+def test_the_markup_varies() -> None:
+    page = """<h3><strong>Application No</strong>: TP/ED/26/1001</h3>
+    <p><strong>Application Type</strong>:Full planning permission<br />
+    <strong>Proposal</strong>: Porch<br /><strong>Location</strong>:1 Example Street<br />
+    <strong>Applicant</strong>: Named Applicant<br />
+    <strong>Grid Reference </strong>: 326755 673898<br />
+    <strong>Validated On </strong>: 27.03.2026</p>"""
+
+    assert parse_list(page) == (
+        {
+            A: {
+                "address": "1 Example Street",
+                "description": "Porch",
+                "validated": "2026-03-27",
+                "easting": 326755,
+                "northing": 673898,
+            }
+        },
+        0,
+    )
 
 
-def _search(easting, northing):
-    session = _Session()
-    data = asyncio.run(fetch_nearby(session, easting, northing, 55.952059, -3.174591, 500))
-    return json.loads(session.params["geometry"]), data
+def test_an_unreadable_date_does_not_lose_the_application() -> None:
+    page = planning_response(A).replace("21 December 2026", "Monday")
+
+    assert parse_list(page)[0][A]["validated"] is None
 
 
-def test_search_does_not_reveal_the_exact_location():
-    box, _ = _search(326751, 673849)
+@pytest.mark.parametrize(
+    "page", ["<h1>Down for maintenance</h1>", "<h3>Application No: 1</h3> No applications"]
+)
+def test_a_page_that_cannot_be_read_is_an_error(page: str) -> None:
+    with pytest.raises(ValueError, match="No planning applications could be read"):
+        parse_list(page)
 
-    assert box == {"xmin": 326000, "ymin": 673000, "xmax": 328000, "ymax": 675000}
-    # A neighbour a few streets away sends the same search.
-    assert _search(326601, 673999)[0] == box
 
+async def test_applicants_are_not_kept_and_nothing_is_left_after_removal(
+    hass: HomeAssistant, setup, council: Council, entry: MockConfigEntry
+) -> None:
+    await setup(entry)
+    saved = await planning_store(hass, entry.entry_id).async_load()
+    states = [s.as_dict() for s in hass.states.async_all()]
 
-def test_results_are_filtered_to_the_radius_locally():
-    _, data = _search(326751, 673849)
+    assert saved
+    for kept in (json.dumps(saved), json.dumps(states, default=str)):
+        assert "TP/ED/26/0001" in kept
+        assert "Named" not in kept
+        assert "Hidden Lane" not in kept
 
-    assert [a.reference for a in data.applications] == ["near"]
+    await hass.config_entries.async_remove(entry.entry_id)
+    assert await planning_store(hass, entry.entry_id).async_load() is None
