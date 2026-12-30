@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.12.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.11.0...v0.12.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* The `date_modified` attribute of planning applications is now `validated`, and `url` opens the council's weekly list. New applications appear weekly.
+
+### Features
+
+* read planning applications from the weekly list ([a17ae6b](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/a17ae6b276886b2189fc97c7387c91beee771b1f))
+
+
+### Bug Fixes
+
+* cope with empty fields and too many planning applications ([cc29caf](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/cc29caf5c2467bce63a9fe5e3a55628136d18b71))
+
+
+### Documentation
+
+* say that planning applications are not working ([9c14161](https://github.com/d0ugal/east-dunbartonshire-homeassistant/commit/9c14161d4e928886f6d2e9dbf6b63a33a5361e8d))
+
 ## [0.11.0](https://github.com/d0ugal/east-dunbartonshire-homeassistant/compare/v0.10.0...v0.11.0) (2026-12-29)
 
 
