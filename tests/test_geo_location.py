@@ -43,7 +43,11 @@ async def test_pins_follow_the_applications(
     assert _pins(hass) == {"B", "C"}
 
     # The planning server reports errors with a successful status.
-    for failure in ({"exc": TimeoutError()}, {"json": {"error": {"code": 400}}}):
+    for failure in (
+        {"exc": TimeoutError()},
+        {"json": {"error": {"code": 400}}},
+        {"json": {"features": [], "exceededTransferLimit": True}},
+    ):
         await update(**failure)
         assert _pins(hass) == {"B", "C"}
 
@@ -53,6 +57,20 @@ async def test_pins_follow_the_applications(
         if e.domain == "geo_location"
     }
     assert registered == {"entry1_geo_B", "entry1_geo_C"}
+
+
+async def test_an_application_with_empty_fields(
+    hass: HomeAssistant, setup, council: Council, entry: MockConfigEntry
+) -> None:
+    empty = {"REFVAL": None, "KEYVAL": "A", "ADDRESS": None, "DESCRIPTION": None}
+    centroid = {"x": -3.1746, "y": 55.9525}
+    council.respond("planning", json={"features": [{"attributes": empty, "centroid": centroid}]})
+
+    await setup(entry)
+
+    (pin,) = hass.states.async_all("geo_location")
+    assert pin.name == "A"
+    assert (pin.attributes["address"], pin.attributes["description"]) == ("", "")
 
 
 async def test_no_applications(
