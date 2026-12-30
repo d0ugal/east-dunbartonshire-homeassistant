@@ -124,6 +124,9 @@ async def fetch_nearby(
     # applications" would remove every map pin, and re-add them as new later.
     if "features" not in data:
         raise ValueError("No features in the planning server response")
+    # Over the server's limit it leaves out the features, rather than some of them.
+    if data.get("exceededTransferLimit"):
+        raise ValueError("Too many planning applications for the server to return")
 
     nearby = []
     for feature in data["features"]:
@@ -151,8 +154,9 @@ def _parse_feature(
     if not keyval:
         return None
     reference = attrs.get("REFVAL") or keyval
-    address = attrs.get("ADDRESS", "").replace("\r", ", ").strip(", ")
-    description = attrs.get("DESCRIPTION", "")
+    # The server sends null for an empty field.
+    address = (attrs.get("ADDRESS") or "").replace("\r", ", ").strip(", ")
+    description = attrs.get("DESCRIPTION") or ""
     date_modified: date | None = None
     raw = attrs.get("DATEMODIFIED")
     if isinstance(raw, (int, float)):
