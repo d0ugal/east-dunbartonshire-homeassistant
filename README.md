@@ -120,7 +120,7 @@ If the council's website is down, the bin entities carry on with the dates they 
 - **Bins:** the council only publishes the next date for each bin, so the calendar does not look further ahead.
 - **Schools:** unplanned closures, such as for snow, are not included. Everything reads unknown beyond the dates the council has published.
 - **Gritting:** the council updates its report by 3pm each day from October to April. The sensor reads unknown when there is no current report. Do not rely on it for safety.
-- **Planning:** only applications changed in the last 90 days are shown. The council's planning server is often unavailable.
+- **Planning:** only applications changed in the last 90 days are shown. The council's planning server has not been working since July 2026, so these entities are unavailable for now. See [issue 172](https://github.com/d0ugal/east-dunbartonshire-homeassistant/issues/172).
 
 ## Privacy
 
