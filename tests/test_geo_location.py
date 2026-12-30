@@ -7,16 +7,19 @@ from datetime import timedelta
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
-from .conftest import Council, planning_response
+from .conftest import A, B, C, Council, planning_response
 
 
 def _pins(hass: HomeAssistant) -> set[str]:
     return {s.name for s in hass.states.async_all("geo_location")}
 
 
-async def test_pins_follow_the_applications(
+async def test_pins_stay_for_90_days(
     hass: HomeAssistant,
     setup,
     council: Council,
@@ -29,54 +32,45 @@ async def test_pins_follow_the_applications(
     entity_registry.async_get_or_create(
         "geo_location", entry.domain, "entry1_geo_OLD", config_entry=entry
     )
-    council.respond("planning", text=planning_response("A", "B"))
+    council.respond("planning", text=planning_response(A, B))
     await setup(entry)
-    assert _pins(hass) == {"A", "B"}
+    assert _pins(hass) == {A, B}
 
-    async def update(**response) -> None:
+    async def update(after: timedelta = timedelta(hours=12, minutes=1), **response) -> None:
         council.respond("planning", **response)
-        freezer.tick(timedelta(hours=4, minutes=1))
+        freezer.tick(after)
         async_fire_time_changed(hass)
         await hass.async_block_till_done(wait_background_tasks=True)
 
-    await update(text=planning_response("B", "C"))
-    assert _pins(hass) == {"B", "C"}
+    # Each list only has a week of applications.
+    await update(timedelta(days=7), text=planning_response(B, C))
+    assert _pins(hass) == {A, B, C}
 
-    # The planning server reports errors with a successful status.
-    for failure in (
-        {"exc": TimeoutError()},
-        {"json": {"error": {"code": 400}}},
-        {"json": {"features": [], "exceededTransferLimit": True}},
-    ):
+    for failure in ({"exc": TimeoutError()}, {"text": "<h1>Down for maintenance</h1>"}):
         await update(**failure)
-        assert _pins(hass) == {"B", "C"}
+        assert _pins(hass) == {A, B, C}
 
+    # They are remembered while Home Assistant is not running.
+    await hass.config_entries.async_unload(entry.entry_id)
+    council.respond("planning", text=planning_response())
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert _pins(hass) == {A, B, C}
+
+    await update(timedelta(days=83), text=planning_response())
+    assert _pins(hass) == {C}
     registered = {
         e.unique_id
         for e in er.async_entries_for_config_entry(entity_registry, entry.entry_id)
         if e.domain == "geo_location"
     }
-    assert registered == {"entry1_geo_B", "entry1_geo_C"}
-
-
-async def test_an_application_with_empty_fields(
-    hass: HomeAssistant, setup, council: Council, entry: MockConfigEntry
-) -> None:
-    empty = {"REFVAL": None, "KEYVAL": "A", "ADDRESS": None, "DESCRIPTION": None}
-    centroid = {"x": -3.1746, "y": 55.9525}
-    council.respond("planning", json={"features": [{"attributes": empty, "centroid": centroid}]})
-
-    await setup(entry)
-
-    (pin,) = hass.states.async_all("geo_location")
-    assert pin.name == "A"
-    assert (pin.attributes["address"], pin.attributes["description"]) == ("", "")
+    assert registered == {f"entry1_geo_{C}"}
 
 
 async def test_no_applications(
     hass: HomeAssistant, setup, council: Council, entry: MockConfigEntry
 ) -> None:
-    council.respond("planning", json={"features": []})
+    council.respond("planning", text=planning_response())
 
     await setup(entry)
 

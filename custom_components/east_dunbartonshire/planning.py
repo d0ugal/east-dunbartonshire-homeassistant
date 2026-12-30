@@ -1,30 +1,58 @@
-"""Planning applications for East Dunbartonshire via ArcGIS spatial query."""
+"""Planning applications from the council's weekly list."""
 
 from __future__ import annotations
 
 import contextlib
-import json
-from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
-from math import asin, cos, radians, sin, sqrt
-from typing import Any
+import html
+import re
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from math import hypot
+from typing import TypedDict
 
-from aiohttp import ClientSession
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 
-from .const import CONF_RADIUS, DEFAULT_RADIUS_M
+from .const import CONF_RADIUS, DEFAULT_RADIUS_M, DOMAIN, RETRY_INTERVAL
 from .coordinator import SourceCoordinator
-from .grid import latlon_to_grid
+from .grid import grid_to_latlon, latlon_to_grid
 
-_ARCGIS_QUERY = (
-    "https://planning.eastdunbarton.gov.uk/server/rest/services/"
-    "PALIVE/LIVEUniformPA_Planning/FeatureServer/2/query"
+PLANNING_URL = (
+    "https://www.eastdunbarton.gov.uk/services/a-z-of-services/"
+    "planning-building-standards/weekly-planning-applications/"
 )
-_ARCGIS_REFERER = (
-    "https://planning.eastdunbarton.gov.uk/portal/apps/experiencebuilder/"
-    "experience/?id=fa77980e1f55476ba379d5553f6f9376"
+
+# How long to show an application for after it is first listed.
+_KEEP_FOR = timedelta(days=90)
+
+_REFERENCE = re.compile(r"\b[A-Z]+/ED/\d{2}/\d{4}\b")
+# The markup around the labels varies from week to week, but the labels do not.
+_LABEL = re.compile(
+    r"\b(Application Type|Proposal|Location|Community Council|Applicant|Agent"
+    r"|Grid Reference|Validated On)\s*:",
+    re.IGNORECASE,
 )
-_GRID_SQUARE_M = 1000
-_RECENT_DAYS = 90
+_GRID_REFERENCE = re.compile(r"\b(\d{6})\D{1,3}(\d{6})\b")
+
+
+class ListedApplication(TypedDict):
+    """An application as it was listed. These are saved, so must stay compatible.
+
+    The list also names the applicant and their agent, which must not be kept.
+    """
+
+    address: str
+    description: str
+    validated: str | None
+    easting: int
+    northing: int
+
+
+class RememberedApplication(ListedApplication):
+    """An application, and the date that it was first seen on the list."""
+
+    listed: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,8 +62,7 @@ class PlanningApplication:
     reference: str
     address: str
     description: str
-    date_modified: date | None
-    url: str
+    validated: str | None
     distance_m: int
     latitude: float
     longitude: float
@@ -47,132 +74,132 @@ class PlanningData:
 
     applications: list[PlanningApplication]
     search_radius_m: int
+    # The references that this update added, whether or not they are nearby.
+    new: set[str] = field(default_factory=set)
+    # How many applications on the current list could not be read.
+    unreadable: int = 0
+
+
+def planning_store(hass: HomeAssistant, entry_id: str) -> Store[dict[str, RememberedApplication]]:
+    """Return the storage for the applications seen so far."""
+    return Store(hass, 1, f"{DOMAIN}.{entry_id}.planning")
 
 
 class PlanningCoordinator(SourceCoordinator[PlanningData]):
-    """Fetches the applications near the Home Assistant home location."""
+    """Collects the applications near the Home Assistant home location.
+
+    Each list only has a week of applications, so earlier ones are remembered.
+    """
 
     source = "planning applications"
-    interval = timedelta(hours=4)
+    interval = timedelta(hours=12)
+    retry_interval = RETRY_INTERVAL
 
     async def _fetch(self) -> PlanningData:
         assert self.config_entry is not None
-        home = self.hass.config
-        return await fetch_nearby(
-            self.session,
-            *latlon_to_grid(home.latitude, home.longitude),
-            home.latitude,
-            home.longitude,
-            int(self.config_entry.options.get(CONF_RADIUS, DEFAULT_RADIUS_M)),
+        async with self.session.get(PLANNING_URL) as resp:
+            resp.raise_for_status()
+            current, unreadable = parse_list(await resp.text())
+
+        store = planning_store(self.hass, self.config_entry.entry_id)
+        stored = await store.async_load()
+        remembered = stored or {}
+        today = dt_util.now().date()
+        applications: dict[str, RememberedApplication] = {
+            reference: application
+            for reference, application in remembered.items()
+            if reference in current or date.fromisoformat(application["listed"]) + _KEEP_FOR > today
+        }
+        for reference, listed in current.items():
+            seen = remembered.get(reference)
+            first_seen = seen["listed"] if seen else today.isoformat()
+            applications[reference] = {**listed, "listed": first_seen}
+        if applications != stored:
+            await store.async_save(applications)
+
+        radius = int(self.config_entry.options.get(CONF_RADIUS, DEFAULT_RADIUS_M))
+        return PlanningData(
+            applications=self._nearby(applications, radius),
+            search_radius_m=radius,
+            # The first time, every application is new, so none of them is news.
+            new=set() if stored is None else applications.keys() - stored.keys(),
+            unreadable=unreadable,
         )
 
+    def _nearby(
+        self, applications: dict[str, RememberedApplication], radius: int
+    ) -> list[PlanningApplication]:
+        """Return the applications within the radius, most recent first."""
+        home = self.hass.config
+        easting, northing = latlon_to_grid(home.latitude, home.longitude)
+        nearby = []
+        for reference, application in sorted(
+            applications.items(),
+            key=lambda item: (item[1]["validated"] or item[1]["listed"], item[0]),
+            reverse=True,
+        ):
+            distance = hypot(application["easting"] - easting, application["northing"] - northing)
+            if distance > radius:
+                continue
+            latitude, longitude = grid_to_latlon(application["easting"], application["northing"])
+            nearby.append(
+                PlanningApplication(
+                    reference=reference,
+                    address=application["address"],
+                    description=application["description"],
+                    validated=application["validated"],
+                    distance_m=round(distance),
+                    latitude=latitude,
+                    longitude=longitude,
+                )
+            )
+        return nearby
 
-def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
-    r = 6_371_000.0
-    phi1, phi2 = radians(lat1), radians(lat2)
-    dphi = radians(lat2 - lat1)
-    dlam = radians(lon2 - lon1)
-    a = sin(dphi / 2) ** 2 + cos(phi1) * cos(phi2) * sin(dlam / 2) ** 2
-    return r * 2 * asin(sqrt(a))
+
+def parse_list(page: str) -> tuple[dict[str, ListedApplication], int]:
+    """Return the applications by reference, and how many could not be read."""
+    applications: dict[str, ListedApplication] = {}
+    unreadable = 0
+    sections = re.split(r"\bApplication No\b", _text(page))[1:]
+    for section in sections:
+        details = _details(section)
+        reference = _REFERENCE.match(section.lstrip(" .:"))
+        location = _GRID_REFERENCE.search(details.get("grid reference", ""))
+        if not reference or not location:
+            unreadable += 1
+            continue
+        validated = _parse_date(details.get("validated on", ""))
+        applications[reference[0]] = {
+            "address": details.get("location", ""),
+            "description": details.get("proposal", ""),
+            "validated": validated.isoformat() if validated else None,
+            "easting": int(location[1]),
+            "northing": int(location[2]),
+        }
+    # Each ward without any says so. A page with neither is not the list.
+    if not applications and (sections or "No applications" not in _text(page)):
+        raise ValueError("No planning applications could be read from the page")
+    return applications, unreadable
 
 
-def _search_box(easting: int, northing: int, radius_m: int) -> dict[str, int]:
-    """Return the whole grid squares covering the search radius.
-
-    A box centred on the home would tell the planning server where it is.
-    Results are filtered to the exact radius locally.
-    """
+def _details(section: str) -> dict[str, str]:
+    """Return the text after each label, such as "Location: 1 High Street"."""
+    _, *parts = _LABEL.split(section)
     return {
-        "xmin": (easting - radius_m) // _GRID_SQUARE_M * _GRID_SQUARE_M,
-        "ymin": (northing - radius_m) // _GRID_SQUARE_M * _GRID_SQUARE_M,
-        "xmax": -(-(easting + radius_m) // _GRID_SQUARE_M) * _GRID_SQUARE_M,
-        "ymax": -(-(northing + radius_m) // _GRID_SQUARE_M) * _GRID_SQUARE_M,
+        label.lower(): value.strip(" :,")
+        for label, value in zip(parts[::2], parts[1::2], strict=True)
     }
 
 
-async def fetch_nearby(
-    session: ClientSession,
-    home_easting: int,
-    home_northing: int,
-    home_lat: float,
-    home_lon: float,
-    radius_m: int,
-) -> PlanningData:
-    """Fetch the recent applications within the radius, most recent first."""
-    bbox = _search_box(home_easting, home_northing, radius_m)
-    cutoff_ms = int((datetime.now(UTC) - timedelta(days=_RECENT_DAYS)).timestamp() * 1000)
-    params = {
-        "f": "json",
-        "geometry": json.dumps(bbox, separators=(",", ":")),
-        "geometryType": "esriGeometryEnvelope",
-        "inSR": "27700",
-        "outSR": "4326",
-        "spatialRel": "esriSpatialRelIntersects",
-        "where": f"ISPAVISIBLE=1 AND DATEMODIFIED>={cutoff_ms}",
-        "outFields": "REFVAL,KEYVAL,ADDRESS,DESCRIPTION,DATEMODIFIED",
-        "returnGeometry": "false",
-        "returnCentroid": "true",
-        "returnExceededLimitFeatures": "false",
-    }
-    async with session.get(
-        _ARCGIS_QUERY, params=params, headers={"Referer": _ARCGIS_REFERER}
-    ) as resp:
-        resp.raise_for_status()
-        data = await resp.json()
-
-    # The server reports errors with a successful status. Reading one as "no
-    # applications" would remove every map pin, and re-add them as new later.
-    if "features" not in data:
-        raise ValueError("No features in the planning server response")
-    # Over the server's limit it leaves out the features, rather than some of them.
-    if data.get("exceededTransferLimit"):
-        raise ValueError("Too many planning applications for the server to return")
-
-    nearby = []
-    for feature in data["features"]:
-        attrs = feature.get("attributes", {})
-        centroid = feature.get("centroid")
-        if not centroid:
-            continue
-        # outSR=4326: centroid x=longitude, y=latitude
-        app_lon, app_lat = centroid["x"], centroid["y"]
-        dist = _haversine_m(home_lat, home_lon, app_lat, app_lon)
-        if dist > radius_m:
-            continue
-        app = _parse_feature(attrs, round(dist), app_lat, app_lon)
-        if app:
-            nearby.append(app)
-
-    nearby.sort(key=lambda a: a.date_modified or date.min, reverse=True)
-    return PlanningData(applications=nearby, search_radius_m=radius_m)
+def _text(markup: str) -> str:
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", markup)).split())
 
 
-def _parse_feature(
-    attrs: dict[str, Any], distance_m: int, latitude: float, longitude: float
-) -> PlanningApplication | None:
-    keyval = attrs.get("KEYVAL", "")
-    if not keyval:
-        return None
-    reference = attrs.get("REFVAL") or keyval
-    # The server sends null for an empty field.
-    address = (attrs.get("ADDRESS") or "").replace("\r", ", ").strip(", ")
-    description = attrs.get("DESCRIPTION") or ""
-    date_modified: date | None = None
-    raw = attrs.get("DATEMODIFIED")
-    if isinstance(raw, (int, float)):
-        with contextlib.suppress(OSError, OverflowError, ValueError):
-            date_modified = datetime.fromtimestamp(raw / 1000, UTC).date()
-    url = (
-        "https://planning.eastdunbarton.gov.uk/online-applications/"
-        f"applicationDetails.do?activeTab=summary&keyVal={keyval}"
-    )
-    return PlanningApplication(
-        reference=reference,
-        address=address,
-        description=description,
-        date_modified=date_modified,
-        url=url,
-        distance_m=distance_m,
-        latitude=latitude,
-        longitude=longitude,
-    )
+def _parse_date(text: str) -> date | None:
+    # The council writes both "21 December 2026" and "21.12.2026". The last label on
+    # the page is followed by whatever comes next, so only look at the start.
+    if match := re.match(r"\d{1,2}( [A-Za-z]+ |\.\d{1,2}\.)\d{4}", text):
+        for date_format in ("%d %B %Y", "%d.%m.%Y"):
+            with contextlib.suppress(ValueError):
+                return datetime.strptime(match[0], date_format).date()
+    return None

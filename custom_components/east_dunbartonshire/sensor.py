@@ -17,7 +17,7 @@ from .bins import BinCollection, BinsCoordinator
 from .const import BIN_TYPES
 from .entity import AIR_QUALITY, ROADS, SCHOOLS, CouncilEntity, PropertyEntity
 from .gritting import GrittingCoordinator
-from .planning import PlanningCoordinator
+from .planning import PLANNING_URL, PlanningCoordinator
 from .school_holidays import SchoolHolidayEvent, SchoolHolidaysCoordinator
 
 # The coordinators do the fetching.
@@ -159,9 +159,9 @@ class PlanningApplicationsSensor(PropertyEntity[PlanningCoordinator], SensorEnti
                     "reference": a.reference,
                     "address": a.address,
                     "description": a.description,
-                    "date_modified": a.date_modified.isoformat() if a.date_modified else None,
+                    "validated": a.validated,
                     "distance_m": a.distance_m,
-                    "url": a.url,
+                    "url": PLANNING_URL,
                 }
                 for a in self.coordinator.data.applications[:10]
             ],

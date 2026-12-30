@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 
@@ -18,7 +17,7 @@ from custom_components.east_dunbartonshire.air_quality import AIR_QUALITY_URL
 from custom_components.east_dunbartonshire.bins import BINS_URL
 from custom_components.east_dunbartonshire.const import DOMAIN
 from custom_components.east_dunbartonshire.gritting import GRITTING_URL
-from custom_components.east_dunbartonshire.planning import _ARCGIS_QUERY as PLANNING_URL
+from custom_components.east_dunbartonshire.planning import PLANNING_URL
 from custom_components.east_dunbartonshire.school_holidays import SCHOOL_HOLIDAYS_PAGE_URL
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -43,7 +42,7 @@ RESPONSES = {
     ),
     "gritting": (GRITTING_URL, "gritting.html"),
     "air_quality": (AIR_QUALITY_URL, "air_quality.html"),
-    "planning": (PLANNING_URL, "planning.json"),
+    "planning": (PLANNING_URL, "planning.html"),
 }
 
 
@@ -125,15 +124,17 @@ def setup(hass: HomeAssistant, council: Council) -> Callable[[MockConfigEntry], 
     return _setup
 
 
+# References for planning_response.
+A, B, C, D = (f"TP/ED/26/100{n}" for n in range(1, 5))
+
+
 def planning_response(*references: str) -> str:
-    """A planning response with only these applications."""
-    data = json.loads(load("planning.json"))
-    template = data["features"][0]
-    return json.dumps(
-        {
-            "features": [
-                template | {"attributes": template["attributes"] | {"REFVAL": r, "KEYVAL": r}}
-                for r in references
-            ]
-        }
+    """A weekly list of only these applications, all at the same place."""
+    return "<p>No applications</p>" + "".join(
+        f"""<h3>Application No: {reference}</h3><ul>
+        <li><strong>Proposal:</strong> Single storey extension</li>
+        <li><strong>Location:</strong> 1 Example Street, Edinburgh</li>
+        <li><strong>Grid Reference:</strong> 326755 673898</li>
+        <li><strong>Validated On:</strong> 21 December 2026</li></ul>"""
+        for reference in references
     )

@@ -28,7 +28,8 @@
       'applications': 0,
       'last_error': 'Error fetching planning applications: ClientResponseError (HTTP 500)',
       'last_update_success': False,
-      'update_interval': '4:00:00',
+      'unreadable': 0,
+      'update_interval': '1:00:00',
     }),
     'school_holidays': dict({
       'events': 0,
@@ -72,7 +73,8 @@
       'applications': 2,
       'last_error': None,
       'last_update_success': True,
-      'update_interval': '4:00:00',
+      'unreadable': 1,
+      'update_interval': '12:00:00',
     }),
     'school_holidays': dict({
       'events': 7,

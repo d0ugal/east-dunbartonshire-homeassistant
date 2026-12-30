@@ -26,7 +26,7 @@ from pytest_homeassistant_custom_component.common import (
     mock_platform,
 )
 
-from .conftest import Council, load, planning_response
+from .conftest import A, B, Council, load, planning_response
 
 ROOT = Path(__file__).parent.parent
 FOLDER = "blueprints/automation/east_dunbartonshire"
@@ -174,7 +174,7 @@ async def test_planning_application(
     keywords: list[str],
     notified: int,
 ) -> None:
-    council.respond("planning", text=planning_response("A"))
+    council.respond("planning", text=planning_response(A))
     await setup(entry)
     await automate(
         "planning_application",
@@ -183,8 +183,8 @@ async def test_planning_application(
         phone=phone,
     )
 
-    council.respond("planning", text=planning_response("A", "B"))
-    await advance(timedelta(hours=4, minutes=1))
+    council.respond("planning", text=planning_response(A, B))
+    await advance(timedelta(hours=12, minutes=1))
     # Reloading must not announce it again.
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
@@ -192,6 +192,6 @@ async def test_planning_application(
     assert len(notifications) == notified
     if notified:
         assert notifications[0]["message"] == (
-            "1 Example Street, Edinburgh (49 m): Single storey extension"
+            "1 Example Street, Edinburgh (50 m): Single storey extension"
         )
-        assert notifications[0]["data"]["tag"] == "east_dunbartonshire_B"
+        assert notifications[0]["data"]["tag"] == f"east_dunbartonshire_{B}"
